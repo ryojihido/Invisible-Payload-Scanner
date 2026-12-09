@@ -14,7 +14,7 @@ Choose **EN** in the upper-right corner for English labels.
 
 1. **Download and extract the scanner ZIP.**
 
-   [Download the Windows scanner (v0.6.0 ZIP)](https://github.com/ryojihido/Invisible-Payload-Scanner/releases/download/v0.6.0/InvisiblePayloadScanner-v0.6.0.zip). In File Explorer, right-click `InvisiblePayloadScanner-v0.6.0.zip` and choose **Extract All**. [Official release page](https://github.com/ryojihido/Invisible-Payload-Scanner/releases/tag/v0.6.0) · [How to verify the ZIP](#verify-download)
+   [Download the Windows scanner (v0.7.0 ZIP)](https://github.com/ryojihido/Invisible-Payload-Scanner/releases/download/v0.7.0/InvisiblePayloadScanner-v0.7.0.zip). In File Explorer, right-click `InvisiblePayloadScanner-v0.7.0.zip` and choose **Extract All**. [Official release page](https://github.com/ryojihido/Invisible-Payload-Scanner/releases/tag/v0.7.0) · [How to verify the ZIP](#verify-download)
 
 2. **Open `Start-InvisiblePayloadScanner.cmd` in the extracted scanner folder.**
 
@@ -22,14 +22,12 @@ Choose **EN** in the upper-right corner for English labels.
 
 3. **Choose the tool you want to check, confirm its location and select Check.**
 
-   **In the development version**, select **Choose ZIP** in the browser and open `MyTool.zip` in the Windows dialog. If you already have the tool as a folder, select **Choose folder**.
+   To check `MyTool.zip`, select **Choose ZIP** in the browser and open `MyTool.zip` in the Windows dialog. If you already have the tool as a folder, select **Choose folder**.
 
    Check that **Folder or ZIP to screen** shows MyTool's location, then select **Check**. You can also paste the path or choose again. Cancelling keeps your previous entry.
 
-   **In the published v0.6.0 linked above**, first right-click MyTool's ZIP and choose **Extract All**. In File Explorer, open the folder containing MyTool's files. Copy the location from the address bar, paste it into **Folder to screen**, and select **Start scan** (the button name in the published version).
-
 <details>
-<summary>Which ZIPs can the development version scan?</summary>
+<summary>Which ZIPs can the scanner check directly?</summary>
 
 The scanner reads entries in memory. If the ZIP contains one top-level project folder, its README is treated as the project README. The scanner supports single-volume stored and Deflate ZIPs up to 64 MiB, with up to 10,000 entries and 128 MiB of expanded data in total. The per-file limit defaults to 20 MiB and can be changed in advanced settings. Scan coverage lists nested ZIPs and eligible files skipped for size. Encryption, corruption, links and unsafe names such as parent-directory references stop the scan with an explanation.
 
@@ -53,7 +51,7 @@ If you're unsure whether to proceed, pause the installation and open **What to d
 <details>
 <summary>More on saving results, getting help and cancelling a scan</summary>
 
-In the development version, open **Copy a summary to discuss with AI** to preview the text. It includes scope, finding count and up to 12 findings in priority order, with reasons and available line numbers. Files are numbered. Select **Copy this summary** and paste it when you choose to share it.
+Open **Copy a summary to discuss with AI** to preview the text. It includes scope, finding count and up to 12 findings in priority order, with reasons and available line numbers. Files are numbered. Select **Copy this summary** and paste it when you choose to share it.
 
 An empty folder, or one containing only unsupported files such as images, produces “No eligible files were checked.” Check that you entered the folder containing the extracted tool.
 
@@ -76,7 +74,17 @@ JSON and text reports may contain local paths and usernames. Review them before 
 <details>
 <summary>Version history and incident-specific checks</summary>
 
-[v0.6.0 release notes](docs/release-notes-v0.6.0.md)
+[v0.7.0 release notes](docs/release-notes-v0.7.0.md)
+
+## Improvements in v0.7.0
+
+- Check a ZIP directly without extracting it (**Choose ZIP**). Folders and ZIPs can both be chosen in a Windows dialog.
+- A single-card layout. The result card shows the verdict, the file name and line of the most important finding, and the scope checked. Explanations, saving and the findings table are under **Show details**.
+- Detects text in the top-level `README.md` that asks an AI to act without your confirmation or to send credentials, shown as **AI instruction in README**.
+- `.md` and `.markdown` files are now part of the default invisible-character check.
+- Preview a summary for discussing results with AI before copying it. It contains no folder paths or file contents.
+- Dropped files are not read; the scanner points you to the selection buttons instead.
+- Switching languages after a result also updates the status line and progress. The launcher closes without waiting after a normal exit.
 
 ## Improvements in v0.6.0
 
@@ -93,7 +101,7 @@ The November 5, 2026 pre-release update adds known-version detection for TensorL
 - **TensorLake npm**: matches the affected `tensorlake@0.5.144` version and checks JS-family files under `node_modules/tensorlake/` against existing IOCs even with full node_modules scanning off. Lockfile proximity matches and dependency specifications remain candidates. This does not apply to the same-named PyPI package. [Research source](https://socket.dev/blog/tensorlake-compromise)
 - **Cursor-distributed Claude Code extension**: select the installed extension folder or a folder unpacked using a trusted method. A finding requires both the published attacker IP and SSH key label in the same `extension.js`. The corrected advisory covers `2.1.312` and `2.1.313`; names or versions alone do not establish malicious content. [Cursor advisory, corrected October 30](https://cursor.com/blog/claude-code-extension-security-notice)
 
-A project scan does not inspect IDE extensions outside its selected folder. Automatic extraction of VSIX files or nested archives, archive hash matching, and whole-host SSH or persistence checks are out of scope. Oversize bundles are reported as incomplete. Missing indicators do not prove safety; matching indicators do not prove execution or infection. If executed, consult support about the affected environment and persistence; uninstalling the extension or dependency alone may not resolve the incident. Rules and sources are bundled in `rules/v0.6/october-2026-incidents.json`.
+A project scan does not inspect IDE extensions outside its selected folder. A selected ZIP is checked directly, but automatic extraction of VSIX files or archives inside a ZIP, archive hash matching, and whole-host SSH or persistence checks are out of scope. Oversize bundles are reported as incomplete. Missing indicators do not prove safety; matching indicators do not prove execution or infection. If executed, consult support about the affected environment and persistence; uninstalling the extension or dependency alone may not resolve the incident. Rules and sources are bundled in `rules/v0.6/october-2026-incidents.json`.
 
 
 ## What's new in v0.5.0 "Evidence-First Supply Chain Scan"
@@ -128,7 +136,7 @@ v0.5.0 keeps the verdict card, scan cancel, SHA-256 verification, download-and-e
 Before extracting the ZIP, open PowerShell in the folder containing the download and run the following command. Adjust the file name to match the version you downloaded.
 
 ```powershell
-Get-FileHash .\InvisiblePayloadScanner-v0.6.0.zip -Algorithm SHA256
+Get-FileHash .\InvisiblePayloadScanner-v0.7.0.zip -Algorithm SHA256
 ```
 
 If the displayed value matches the **zip SHA-256** listed on the GitHub Release page, you have confirmed a match with the published archive. This does not prove the code is safe. If it does not match, do not use it — download it again from the Release page. The startup PowerShell window also prints `Script SHA-256:` for the extracted `Start-InvisiblePayloadScanner.ps1` that is actually running. This is a different value from the zip archive's SHA-256. Code signing (Authenticode) is a future consideration; comparison against the SHA-256 listed on the GitHub Release is the current verification method.
@@ -247,7 +255,7 @@ By default, common generated folders and the scanner's own self-test folder are 
 
 `_selftest` and `_compound_selftest` are intentionally suspicious fixture folders created by the scanner self-test. They are excluded by default so a scan of this scanner's own development folder does not confuse test samples with a normal project finding.
 
-The development version includes `.md` and `.markdown` files in the default invisible-character check. Explicit file-name exclusions still apply to that check. The published v0.6.0 ZIP excludes `README.md;*.md` by default.
+Starting with v0.7.0, `.md` and `.markdown` files are part of the default invisible-character check. Explicit file-name exclusions still apply to that check. Through v0.6.0, `README.md;*.md` was excluded by default.
 
 The combined and supply-chain scans also inspect the selected folder's top-level `README.md` for text asking an AI to act without approval or send credentials. Open the findings table to see **AI instruction in README**, the line number and the reason for review. This line-based check looks for known English and Japanese expressions and can miss paraphrases or instructions spread across several lines. A finding describes the text in the file.
 
@@ -348,9 +356,10 @@ Recommended triage:
 
 ## Releases / which one should I use?
 
-This package is **v0.6.0**. Normally, keep the default setting that runs both checks. See [Releases](https://github.com/ryojihido/Invisible-Payload-Scanner/releases) for published downloads.
+This package is **v0.7.0**. Normally, keep the default setting that runs both checks. See [Releases](https://github.com/ryojihido/Invisible-Payload-Scanner/releases) for published downloads.
 
-- **v0.6.0** — scan coverage and incomplete-check reasons, optional response guidance, text export and reduced dependency-script noise.
+- **v0.7.0** — direct ZIP checks, folder and ZIP pickers, a single-card layout, README AI-instruction detection and an AI discussion summary.
+- **v0.6.0 (historical)** — scan coverage and incomplete-check reasons, optional response guidance, text export and reduced dependency-script noise.
 - **v0.5.0 Evidence-First Supply Chain Scan (historical)** — adds confirmed npm incident version/IOC matching and targeted dependency inspection, including import-time payload patterns.
 - **v0.4.1 Verdict-First UX (historical)** — v0.4.0 plus a fix for scan failures in folders containing multi-GB model files.
 - **v0.4.0 Verdict-First UX (historical)** — verdict + next steps, scan cancel, SHA-256 verification, download-and-execute detection. It had a bug that could stop scans in folders containing multi-GB model files; v0.4.1 fixes it.

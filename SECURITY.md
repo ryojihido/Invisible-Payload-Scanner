@@ -64,11 +64,21 @@ Reports with `reportSchemaVersion: 2` separate detection risk from check complet
 
 Supply-chain scans validate all six required bundled rule packs before scanning and fail explicitly on missing or invalid packs. No substitute rules are used. Invisible-only scans do not load unselected supply-chain rules. Reparse points in the selected root or its ancestors are rejected as well as skipped during traversal.
 
-The October 2026 checks cover TensorLake npm's affected version and existing IOCs, plus combined indicators in the Cursor-distributed Claude Code extension's `extension.js`. Extension names or versions alone do not trigger a warning. Both indicators must match the same file for `known-ioc-combination`. Each regular expression has a timeout; failures produce incomplete coverage. Static presence is not elevated to execution evidence. IDE extensions outside the selected root, SSH configuration, persistence, and VSIX contents, nested archive contents and distribution hashes are outside the checks. In the development version the same rules apply to supported entries of a directly selected ZIP. These checks do not guarantee variant detection, removal or recovery.
+The October 2026 checks cover TensorLake npm's affected version and existing IOCs, plus combined indicators in the Cursor-distributed Claude Code extension's `extension.js`. Extension names or versions alone do not trigger a warning. Both indicators must match the same file for `known-ioc-combination`. Each regular expression has a timeout; failures produce incomplete coverage. Static presence is not elevated to execution evidence. IDE extensions outside the selected root, SSH configuration, persistence, and VSIX contents, nested archive contents and distribution hashes are outside the checks. Starting with v0.7.0, the same rules apply to supported entries of a directly selected ZIP. These checks do not guarantee variant detection, removal or recovery.
 
 Answers are user reports. A package name, IOC string or affected version does not establish execution. Local disconnection guidance requires combined remote-content/execution indicators in a named package.json command and a report that this particular operation ran on this PC. Other findings remain at review-and-consult guidance. CI or other-environment execution is not equated with infection of the viewing PC. Credential-revocation discussion is added only when the user or administrator confirms that credentials were present in that environment.
 
 UI, JSON and text exports are local. There is no secret input, automatic deletion, network disconnection, credential change or report transmission. Removing findings, a clean antivirus result or reporting completion does not establish recovery.
+
+## v0.7.0 direct ZIP checks, pickers and README checks
+
+A selected ZIP is read in memory without creating an extraction folder. Its files are not written out or executed. Limits are 64 MiB for the ZIP, 128 MiB of expanded data, 10,000 entries and a 4 MiB central directory. Only stored and Deflate entries are supported. Encryption, corruption or inconsistent headers, symbolic links and other special entries, and parent-directory, Windows-invalid or duplicate names stop the whole scan with a reason; partial results are not reported as success. ZIPs inside the ZIP are not extracted and appear as unchecked in the scan coverage. Entries over the per-file limit are not read and are reported as incomplete.
+
+**Choose folder** and **Choose ZIP** open a Windows dialog only after the same per-launch token, Host and Origin checks as the scan API. They return the chosen location to the input field and do not start a scan. Files dropped onto the page are not read, and the browser's default drop action is blocked.
+
+When the supply-chain checks are selected, the top-level `README.md` of the selected location (or of the single top-level folder in a ZIP) is checked line by line for text asking an AI to act without confirmation or to send credentials, reported as `readme-ai-instruction`. Matching uses known English and Japanese expressions with regex timeouts and skips code blocks, quotes and negated or cautionary context. Instructions split across lines or paraphrased can be missed, and a finding does not establish malicious intent. A README is not executed; the finding is review material before letting an AI read it.
+
+`.md` and `.markdown` files are now part of the default invisible-character check. File-name exclusions still apply.
 
 ## Threat model limits
 
