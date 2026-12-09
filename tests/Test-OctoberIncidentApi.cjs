@@ -39,7 +39,7 @@ async function main() {
   const response = await request('/api/scan', headers, body);
   check(response.status === 200, 'scan API status');
   const result = JSON.parse(response.text);
-  check(result.ok && result.toolVersion === '0.6.0' && result.coverage.status === 'complete', 'version and coverage');
+  check(result.ok && result.toolVersion === '0.7.0' && result.coverage.status === 'complete', 'version and coverage');
   check(result.results.some(r => r.category === 'known-malicious-package-version' && r.match === 'tensorlake@0.5.144'), 'TensorLake API detection');
   check(result.results.some(r => r.category === 'known-ioc-string' && r.path.endsWith('setup.mjs')), 'targeted dependency IOC API detection');
   const cursor = result.results.filter(r => r.category === 'known-ioc-combination');

@@ -2361,7 +2361,7 @@ function Invoke-Scanner {
         responseGuidance = $guidance
         riskAssessment = @{ level = $riskLevel; findingIds = @($stopFindings | ForEach-Object { $_.findingId }) }
         tool = "Invisible Payload Scanner"
-        toolVersion = "0.6.0"
+        toolVersion = "0.7.0"
         scanMode = $scanMode
         scannedAt = (Get-Date).ToString("o")
         rule = $rule

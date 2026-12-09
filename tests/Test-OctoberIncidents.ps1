@@ -42,7 +42,7 @@ $r = Scan-Incident $targeted
 Assert-Incident (@($r.results | Where-Object { $_.category -eq 'known-malicious-package-version' -and $_.match -eq 'tensorlake@0.5.144' -and $_.severity -eq 'critical' }).Count -eq 1) 'exact installed npm version'
 Assert-Incident (@($r.results | Where-Object { $_.path -eq $loaderPath -and $_.category -eq 'known-ioc-string' -and $_.severity -eq 'high' }).Count -eq 1) 'targeted loader scanned with full node_modules off'
 Assert-Incident (@($r.results | Where-Object { $_.path -eq $otherPath }).Count -eq 0) 'unrelated node_modules code not scanned'
-Assert-Incident ($r.coverage.status -eq 'complete' -and $r.toolVersion -eq '0.6.0') 'version and complete coverage'
+Assert-Incident ($r.coverage.status -eq 'complete' -and $r.toolVersion -eq '0.7.0') 'version and complete coverage'
 Assert-Incident ((Get-FileHash -LiteralPath $loaderPath -Algorithm SHA256).Hash -eq $before) 'scan is read-only'
 
 foreach ($version in @('0.5.143','0.5.145','0.5.1440','0.5.144-beta.1')) {

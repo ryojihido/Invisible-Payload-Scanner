@@ -1,6 +1,14 @@
 # Before you ask AI to install a tool
 
-**Invisible Payload Scanner** is a free Windows tool for checking a downloaded tool or an AI-generated project before you run it. It reads files on your PC without running the project's code or uploading its contents. [日本語](README.md)
+**Invisible Payload Scanner** — a free, local safety check for vibe coding
+
+No installation / No data sent / Never runs the code it checks
+
+It is a Windows tool for checking a downloaded tool or an AI-generated project before you run it. It reads files on your PC without running the project's code or uploading its contents. [日本語](README.md)
+
+![The start screen. The Folder or ZIP to screen box has Choose folder and Choose ZIP buttons and a location field. Below it are the green Check button and the notes Runs only on this PC, Sends no data and Never runs the checked code](docs/readme-start-en.png)
+
+Choose **EN** in the upper-right corner for English labels.
 
 ## Get started in 3 steps
 
@@ -27,20 +35,20 @@ The scanner reads entries in memory. If the ZIP contains one top-level project f
 
 </details>
 
-<details>
-<summary>See the folder picker and path field</summary>
-
-![The development version's Choose folder button and path field, with Start scan below, shown in Japanese](docs/preview-folder-selection.png)
-
-Choose **EN** in the upper-right corner for English labels.
-
-</details>
-
 ## After the scan
+
+![An example result card. Under the yellow verdict Please check a few things before running are README.md, line 2 and the reason for the finding, then Scope checked, Copy a summary to discuss with AI and a closed Show details](docs/readme-result-en.png)
 
 Start with the colored verdict on the result card and the sentence below it to see what needs a closer look before running the tool. The locations are in **Show findings table** under **Show details**. Then read **Scope checked**. If it says “Some parts could not be checked,” unreadable files or scan limits left gaps, even if there are zero findings. Zero findings means that no detection conditions matched in the parts the scanner checked.
 
 If you're unsure whether to proceed, pause the installation and open **What to do next (optional)** under **Show details**. Select **Save results as JSON**, also under Show details, to keep a record. Check the report for folder paths and usernames before sharing it. When you are finished, select **Exit the tool**.
+
+<details>
+<summary>See the screen with Show details open</summary>
+
+![The result with Show details open. It lists the file to review and how to get help, an explanation of the README instruction, What to do next (optional), the Save results as JSON button and Show findings table](docs/readme-details-en.png)
+
+</details>
 
 <details>
 <summary>More on saving results, getting help and cancelling a scan</summary>
