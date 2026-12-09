@@ -28,11 +28,11 @@
 
 ## zip作成とSHA-256
 
-1. `dist/` にリリースzipを作成する（例: `InvisiblePayloadScanner-v0.6.0.zip`）。
+1. `dist/` にリリースzipを作成する（例: `InvisiblePayloadScanner-v0.7.0.zip`）。
 2. SHA-256を算出する:
 
    ```powershell
-   Get-FileHash .\dist\InvisiblePayloadScanner-v0.6.0.zip -Algorithm SHA256
+   Get-FileHash .\dist\InvisiblePayloadScanner-v0.7.0.zip -Algorithm SHA256
    ```
 
 3. 算出したzip用SHA-256を **GitHub Releaseノートに必ず記載する**。
@@ -43,7 +43,7 @@
 ダウンロードしたzipが公開されたハッシュと一致するかは、次の1行で確認できます:
 
 ```powershell
-Get-FileHash .\InvisiblePayloadScanner-v0.6.0.zip -Algorithm SHA256
+Get-FileHash .\InvisiblePayloadScanner-v0.7.0.zip -Algorithm SHA256
 ```
 
 表示された英数字がGitHub Releaseページに記載されたzip用SHA-256と一致することを確認します。この照合だけでコードの安全性を保証するものではありません。

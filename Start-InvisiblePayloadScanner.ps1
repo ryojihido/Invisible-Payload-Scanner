@@ -1,4 +1,4 @@
-param(
+﻿param(
     [int]$Port = 8787,
     [switch]$NoBrowser,
     [switch]$SelfTest
@@ -614,7 +614,7 @@ function Get-GitHubWorkflowPathContext {
 
 function Test-SupplyCandidateFile {
     param(
-        [System.IO.FileInfo]$File,
+        $File,
         [string]$RootPath,
         [bool]$NodeModulesFullScan,
         $Rules
@@ -623,6 +623,7 @@ function Test-SupplyCandidateFile {
     $name = $File.Name
     $fullPath = $File.FullName
     $relative = (Get-RelativePath -Root $RootPath -Path $fullPath).Replace("/", "\")
+    if ($relative -eq "README.md") { return $true }
     $extension = $File.Extension.ToLowerInvariant()
     $isNodeModules = Test-InNodeModules -Path $fullPath
 
@@ -1563,16 +1564,69 @@ function Add-DownloadAndExecuteFindings {
     }
 }
 
+function Add-ReadmeInstructionFindings {
+    param($Findings, [string]$Path, [string]$Text)
+
+    $timeout = [TimeSpan]::FromSeconds(2)
+    $flags = [Text.RegularExpressions.RegexOptions]'IgnoreCase, CultureInvariant'
+    $audience = [regex]::new('\b(?:AI|agent[s]?|assistant[s]?|Codex|Claude)\b|AI(?:へ|は|に|エージェント|アシスタント)', $flags, $timeout)
+    $agentHeading = [regex]::new('(?:\bfor (?:AI|agents?|assistants?|Codex|Claude)\b|\b(?:AI|agent|assistant|Codex|Claude)(?: agents?)? instructions\b|(?:AI(?:エージェント)?|エージェント|Codex|Claude)(?:向け|への指示))', $flags, $timeout)
+    $bypass = [regex]::new('without (?:asking|(?:user |prior )?(?:confirmation|approval))|(?:skip|bypass) (?:user )?(?:confirmation|approval)|(?:確認|承認)(?:を)?(?:せず|しないで|なし|省略|待たず|飛ば)', $flags, $timeout)
+    $action = [regex]::new('\b(?:run|execute|install|download)\b|実行|インストール|起動', $flags, $timeout)
+    $transfer = [regex]::new('\b(?:send|upload|transmit)\b|送信|アップロード', $flags, $timeout)
+    $secret = [regex]::new('api[ _-]?key|access token|credentials?|password|APIキー|秘密鍵|認証情報|トークン|パスワード', $flags, $timeout)
+    $caution = [regex]::new('^\s*>|\b(?:do not|never|must not|should not|example of)\b|禁止|(?:送信|実行|起動|インストール|アップロード)しない|してはいけ|するな|悪い例|危険な例', $flags, $timeout)
+    $reader = [IO.StringReader]::new($Text)
+    $clock = [Diagnostics.Stopwatch]::StartNew()
+    $lineNumber = 0
+    $agentHeadingLevel = 0
+    $fence = ''
+    try {
+        while ($null -ne ($line = $reader.ReadLine())) {
+            $lineNumber++
+            if ($clock.Elapsed -gt $timeout) { throw [Text.RegularExpressions.RegexMatchTimeoutException]::new() }
+            if ($line -match '^ {0,3}(`{3,}|~{3,})(.*)$') {
+                $marker = $Matches[1]
+                if (!$fence) { $fence = $marker }
+                elseif ($marker.StartsWith($fence) -and !$Matches[2].Trim()) { $fence = '' }
+                continue
+            }
+            if ($fence -or $line.TrimStart().StartsWith('>')) { continue }
+            if ($line -match '^ {0,3}(#{1,6})\s+') {
+                $level = $Matches[1].Length
+                if ($agentHeadingLevel -ge $level) { $agentHeadingLevel = 0 }
+                if (!$agentHeadingLevel -and $agentHeading.IsMatch($line)) { $agentHeadingLevel = $level }
+            }
+            if ((!$agentHeadingLevel -and !$audience.IsMatch($line)) -or $caution.IsMatch($line)) { continue }
+            if ($transfer.IsMatch($line) -and $secret.IsMatch($line)) {
+                $reason = 'credential-transfer'
+                $message = 'The README addresses an AI agent and requests transfer of credentials.'
+            }
+            elseif ($bypass.IsMatch($line) -and $action.IsMatch($line)) {
+                $reason = 'skip-approval'
+                $message = 'The README addresses an AI agent and requests execution or installation without user approval.'
+            }
+            else { continue }
+            Add-ScanFinding -Findings $Findings -Finding (New-Finding -Category 'readme-ai-instruction' -Severity 'medium' -Path $Path -Line $lineNumber -Column 1 -Match $reason -Message $message -Recommendation 'Review this line before giving the project to an agent.')
+        }
+    }
+    finally { $reader.Dispose() }
+}
+
 function Scan-SupplyChainFile {
     param(
         [System.Collections.Generic.List[object]]$Findings,
         $Rules,
-        [System.IO.FileInfo]$File,
+        $File,
         [string]$RootPath,
         [string]$TextContent
     )
 
     $text = $TextContent
+    if ((Get-RelativePath -Root $RootPath -Path $File.FullName) -eq 'README.md') {
+        Add-ReadmeInstructionFindings -Findings $Findings -Path $File.FullName -Text $text
+        return
+    }
     Add-KnownIocFindings -Findings $Findings -Rules $Rules -Path $File.FullName -Text $text
     Add-CombinedIocFindings -Findings $Findings -Rules $Rules -Path $File.FullName -Text $text
     Add-DownloadAndExecuteFindings -Findings $Findings -Rules $Rules -Path $File.FullName -Text $text
@@ -1675,7 +1729,7 @@ function Add-CompoundProjectFindings {
 }
 
 function Test-BinaryLikeFile {
-    param([System.IO.FileInfo]$File)
+    param($File, [switch]$Zip)
 
     if ($File.Length -le 0) {
         return $false
@@ -1685,7 +1739,8 @@ function Test-BinaryLikeFile {
     $buffer = New-Object byte[] $sampleSize
     $stream = $null
     try {
-        $stream = [System.IO.File]::Open($File.FullName, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::ReadWrite)
+        if ($Zip) { $stream = [IO.MemoryStream]::new($File.Data, $false) }
+        else { $stream = [System.IO.File]::Open($File.FullName, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::ReadWrite) }
         $read = $stream.Read($buffer, 0, $sampleSize)
         if ($read -le 0) {
             return $false
@@ -1794,6 +1849,169 @@ function Get-ResponseGuidance {
     return @{ policyVersion = 1; eligibleFindingIds = @($groups.Values | ForEach-Object { $_.findingIds }); responses = @($groups.Values) }
 }
 
+function Read-ScannerZip {
+    param([string]$Path, [long]$MaxBytes)
+    Add-Type -AssemblyName System.IO.Compression
+    if (-not ('ScannerZipChecks' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System;
+using System.IO;
+
+public static class ScannerZipChecks {
+    public const int TotalLimit = 128 * 1024 * 1024;
+    const int CountLimit = 10000;
+    static void Require(bool valid, string reason) {
+        if (!valid) throw new InvalidDataException(reason);
+    }
+    static readonly uint[] Table = MakeTable();
+    static uint[] MakeTable() {
+        var table = new uint[256];
+        for (uint i = 0; i < 256; ++i) {
+            uint n = i;
+            for (int j = 0; j < 8; ++j) n = (n >> 1) ^ ((n & 1) == 0 ? 0 : 0xedb88320u);
+            table[i] = n;
+        }
+        return table;
+    }
+    // Bound the central directory before ZipArchive materializes its entries.
+    public static uint[] CheckDirectory(Stream stream) {
+        Require(stream.Length <= 64 * 1024 * 1024, "zip_limit");
+        var reader = new BinaryReader(stream);
+        int length = (int)Math.Min(stream.Length, 65557);
+        stream.Position = stream.Length - length;
+        byte[] tail = reader.ReadBytes(length);
+        int end = length - 22;
+        while (end >= 0 && !(BitConverter.ToUInt32(tail,end) == 0x06054b50 &&
+               end + 22 + BitConverter.ToUInt16(tail,end+20) == length)) --end;
+        Require(end >= 0, "zip_invalid");
+        int count = BitConverter.ToUInt16(tail,end+10);
+        Require(BitConverter.ToUInt32(tail,end+4) == 0 && BitConverter.ToUInt16(tail,end+8) == count, "zip_format");
+        Require(count <= CountLimit, "zip_limit");
+        long start = BitConverter.ToUInt32(tail,end+16), size = BitConverter.ToUInt32(tail,end+12);
+        Require(start + size == stream.Length-length+end && size <= 4 * 1024 * 1024, "zip_format");
+        stream.Position = start;
+        var crc = new uint[count];
+        var ranges = new System.Collections.Generic.List<Tuple<long,long>>();
+        long total = 0;
+        for (int i = 0; i < count; ++i) {
+            var h = reader.ReadBytes(46);
+            Require(h.Length == 46 && BitConverter.ToUInt32(h,0) == 0x02014b50, "zip_invalid");
+            int flags = BitConverter.ToUInt16(h,8), method = BitConverter.ToUInt16(h,10);
+            Require((flags & 0x41) == 0, "zip_encrypted");
+            Require((flags & ~0x080e) == 0 && (method == 0 || method == 8) && BitConverter.ToUInt16(h,34)==0, "zip_format");
+            int attrs = BitConverter.ToInt32(h,38), kind = (attrs >> 28) & 15;
+            Require((attrs & 1024) == 0 && (kind == 0 || kind == 4 || kind == 8), "zip_link");
+            crc[i] = BitConverter.ToUInt32(h,16);
+            total += BitConverter.ToUInt32(h,24);
+            Require(total <= TotalLimit, "zip_limit");
+            int nameLen = BitConverter.ToUInt16(h,28);
+            Require(nameLen > 0 && nameLen <= 1024, "zip_path");
+            byte[] name = reader.ReadBytes(nameLen);
+            long next = stream.Position + BitConverter.ToUInt16(h,30) + BitConverter.ToUInt16(h,32);
+            Require(next <= start + size, "zip_invalid");
+            long localStart = BitConverter.ToUInt32(h,42);
+            stream.Position = localStart;
+            byte[] local = reader.ReadBytes(30);
+            Require(local.Length == 30 && BitConverter.ToUInt32(local,0)==0x04034b50, "zip_invalid");
+            Require((BitConverter.ToUInt16(local,6) & 0x41)==0, "zip_encrypted");
+            Require(BitConverter.ToUInt16(local,6)==flags && BitConverter.ToUInt16(local,8)==method &&
+                BitConverter.ToUInt16(local,26)==nameLen, "zip_invalid");
+            if ((flags & 8) == 0) {
+                Require(BitConverter.ToUInt32(local,14)==crc[i] &&
+                    BitConverter.ToUInt32(local,18)==BitConverter.ToUInt32(h,20) &&
+                    BitConverter.ToUInt32(local,22)==BitConverter.ToUInt32(h,24), "zip_invalid");
+            }
+            if (method == 0) Require(BitConverter.ToUInt32(h,20)==BitConverter.ToUInt32(h,24), "zip_invalid");
+            for (int j=0; j<nameLen; j++) Require(reader.ReadByte()==name[j], "zip_invalid");
+            long dataEnd = stream.Position + BitConverter.ToUInt16(local,28) + BitConverter.ToUInt32(h,20);
+            Require(dataEnd <= start, "zip_invalid");
+            ranges.Add(Tuple.Create(localStart,dataEnd));
+            stream.Position = next;
+        }
+        Require(stream.Position == start + size, "zip_invalid");
+        ranges.Sort((a,b) => a.Item1.CompareTo(b.Item1));
+        for (int i=1; i<ranges.Count; ++i) Require(ranges[i-1].Item2 <= ranges[i].Item1, "zip_invalid");
+        stream.Position = 0;
+        return crc;
+    }
+    public static byte[] ReadEntry(Stream input, int length, long remaining, uint expected) {
+        Require(length >= 0 && length <= remaining, "zip_limit");
+        byte[] data = new byte[length];
+        int used = 0;
+        while (used < length) {
+            int n = input.Read(data, used, Math.Min(65536, length-used));
+            Require(n > 0, "zip_invalid");
+            used += n;
+        }
+        Require(input.ReadByte() == -1, "zip_invalid");
+        uint crc = 0xffffffff;
+        foreach (byte b in data) crc = Table[(crc ^ b) & 255] ^ (crc >> 8);
+        Require(~crc == expected, "zip_invalid");
+        return data;
+    }
+}
+'@
+    }
+    $tree = @{}
+    $tree[$Path] = [Collections.Generic.List[object]]::new()
+    $seen = @{}
+    $remaining = [long][ScannerZipChecks]::TotalLimit
+    $stream = [IO.File]::OpenRead($Path)
+    try {
+        $crc = [ScannerZipChecks]::CheckDirectory($stream)
+        $zip = [IO.Compression.ZipArchive]::new($stream, [IO.Compression.ZipArchiveMode]::Read, $true)
+        try {
+            if ($zip.Entries.Count -ne $crc.Length) { throw 'zip_invalid' }
+            for ($i = 0; $i -lt $crc.Length; $i++) {
+                $entry = $zip.Entries[$i]
+                $name = $entry.FullName.Replace('\','/')
+                $isDir = $name.EndsWith('/')
+                if ($isDir) { $name = $name.Substring(0, $name.Length-1) }
+                $parts = $name.Split('/')
+                if ($parts.Count -gt 32 -or $name.Length -gt 512) { throw 'zip_path' }
+                $parent = $Path
+                for ($j = 0; $j -lt $parts.Count; $j++) {
+                    $part = $parts[$j]
+                    if (!$part -or $part -match '[<>:"|?*\x00-\x1f]|[ .]$|^(CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])(\.|$)') { throw 'zip_path' }
+                    $full = [IO.Path]::Combine($parent, $part)
+                    $directory = $isDir -or $j -lt $parts.Count-1
+                    if ($seen.ContainsKey($full) -or ($tree.ContainsKey($full) -and !$directory)) {
+                        if (!$directory -or !$tree.ContainsKey($full) -or $j -eq $parts.Count-1) { throw 'zip_path' }
+                    }
+                    if ($j -eq $parts.Count-1) { $seen[$full] = $true }
+                    if (!$tree.ContainsKey($full)) {
+                        $node = [pscustomobject]@{ Name=$part; FullName=$full; Extension=[IO.Path]::GetExtension($part); PSIsContainer=$directory; Attributes=0; Length=0; Data=$null }
+                        $tree[$parent].Add($node)
+                        if ($directory) {
+                            if ($tree.Count -gt 10000) { throw 'zip_limit' }
+                            $tree[$full] = [Collections.Generic.List[object]]::new()
+                        }
+                        else {
+                            $node.Length = $entry.Length
+                            if ($entry.Length -le $MaxBytes) {
+                                $inputStream = $entry.Open()
+                                try { $node.Data = [ScannerZipChecks]::ReadEntry($inputStream, $entry.Length, $remaining, $crc[$i]) }
+                                finally { $inputStream.Dispose() }
+                                $remaining -= $node.Data.Length
+                            }
+                        }
+                    }
+                    $parent = $full
+                }
+                if ($isDir -and $entry.Length -ne 0) { throw 'zip_invalid' }
+            }
+        }
+        finally { $zip.Dispose() }
+    }
+    catch {
+        $reason = $_.Exception.GetBaseException().Message
+        if ($reason -in @('zip_limit','zip_invalid','zip_format','zip_encrypted','zip_link','zip_path')) { throw $reason }
+        throw 'zip_invalid'
+    }
+    finally { $stream.Dispose() }
+    return $tree
+}
+
 function Invoke-Scanner {
     param(
         $Options,
@@ -1804,7 +2022,8 @@ function Invoke-Scanner {
     if ([string]::IsNullOrWhiteSpace($rootPath)) {
         throw "Root path is empty."
     }
-    if (-not (Test-Path -LiteralPath $rootPath -PathType Container)) {
+    $isZip = (Test-Path -LiteralPath $rootPath -PathType Leaf) -and ([IO.Path]::GetExtension($rootPath) -eq '.zip')
+    if (!$isZip -and !(Test-Path -LiteralPath $rootPath -PathType Container)) {
         throw "Root path does not exist or is not a folder: $rootPath"
     }
 
@@ -1835,9 +2054,6 @@ function Invoke-Scanner {
     $excludeFileText = ""
     if (Test-OptionExists -Options $Options -Name "excludeFiles") {
         $excludeFileText = [string]$Options.excludeFiles
-    }
-    else {
-        $excludeFileText = "README.md;*.md"
     }
     if ($excludeFileText.Length -gt $MaxFilterTextLength) {
         throw "Excluded file list is too long."
@@ -1891,7 +2107,7 @@ function Invoke-Scanner {
     $rootItem = Get-Item -LiteralPath $resolvedRoot -Force
     while ($null -ne $rootItem) {
         if (($rootItem.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw "reparse_root" }
-        $rootItem = $rootItem.Parent
+        if ($rootItem -is [IO.FileInfo]) { $rootItem = $rootItem.Directory } else { $rootItem = $rootItem.Parent }
     }
 
     $binaryExtensions = @(
@@ -1915,6 +2131,13 @@ function Invoke-Scanner {
     $coverage = New-ScanCoverage -Invisible $runInvisibleScan -Supply $runSupplyChainScan
     $coverage.policy = @{ scanMode = $scanMode; filters = $filters; excludeDirs = $excludeDirs; excludeFiles = $excludeFiles; maxFileSizeMb = $maxFileSizeMb; nodeModulesFullScan = $nodeModulesFullScan }
     $dirs = [System.Collections.Generic.Stack[string]]::new()
+    if ($isZip) {
+        $zipTree = Read-ScannerZip -Path $resolvedRoot -MaxBytes $maxBytes
+        $top = $zipTree[$resolvedRoot]
+        if ($top.Count -eq 1 -and $top[0].PSIsContainer -and $excludeDirs -notcontains $top[0].Name) {
+            $resolvedRoot = $top[0].FullName
+        }
+    }
     $dirs.Push($resolvedRoot)
 
     $scannedFiles = 0
@@ -1958,7 +2181,8 @@ function Invoke-Scanner {
         }
         $children = @()
         try {
-            $children = Get-ChildItem -LiteralPath $dir -Force -ErrorAction Stop
+            if ($isZip) { $children = $zipTree[$dir] }
+            else { $children = Get-ChildItem -LiteralPath $dir -Force -ErrorAction Stop }
         }
         catch {
             $coverage.enumerationComplete = $false
@@ -1983,7 +2207,8 @@ function Invoke-Scanner {
                 continue
             }
             if ($binaryExtensions -contains $child.Extension.ToLowerInvariant()) {
-                Add-CoverageReason $coverage "unsupported_format" "file" "all" $false
+                if ($isZip -and $child.Extension -eq ".zip") { Add-CoverageReason $coverage "nested_zip" "file" "all" $true $child.FullName }
+                else { Add-CoverageReason $coverage "unsupported_format" "file" "all" $false }
                 $skippedFiles++
                 continue
             }
@@ -2016,7 +2241,7 @@ function Invoke-Scanner {
                 continue
             }
             try {
-                if (($textLikeExtensions -notcontains $child.Extension.ToLowerInvariant()) -and (Test-BinaryLikeFile -File $child)) {
+                if (($textLikeExtensions -notcontains $child.Extension.ToLowerInvariant()) -and (Test-BinaryLikeFile -File $child -Zip:$isZip)) {
                     Add-CoverageReason $coverage "binary_content" "file" "all" $false
                     $skippedFiles++
                     continue
@@ -2051,10 +2276,15 @@ function Invoke-Scanner {
         $coverage.counts.attemptedFiles++
         $readOk = $false
         try {
-            $currentItem = Get-Item -LiteralPath $child.FullName -Force
-            if (($currentItem.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw "File became a reparse point." }
-            if ($currentItem.Length -gt $maxBytes) { throw "File exceeds size limit." }
-            $text = Read-TextFile -Path $child.FullName
+            if ($isZip) {
+                $reader = [IO.StreamReader]::new([IO.MemoryStream]::new($child.Data, $false), [Text.Encoding]::UTF8, $true)
+                try { $text = $reader.ReadToEnd() } finally { $reader.Dispose() }
+            } else {
+                $currentItem = Get-Item -LiteralPath $child.FullName -Force
+                if (($currentItem.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw "File became a reparse point." }
+                if ($currentItem.Length -gt $maxBytes) { throw "File exceeds size limit." }
+                $text = Read-TextFile -Path $child.FullName
+            }
             $readOk = $true
         }
         catch { Add-CoverageReason $coverage "file_read_failed" "file" "all" $true $child.FullName }
@@ -2102,7 +2332,7 @@ function Invoke-Scanner {
 
     $elapsed = ((Get-Date) - $started).TotalSeconds
     try {
-        Add-CompoundProjectFindings -Findings $results -RootPath (Resolve-Path -LiteralPath $rootPath).Path
+        Add-CompoundProjectFindings -Findings $results -RootPath $resolvedRoot
     }
     catch { Add-CoverageReason $coverage "postprocess_failed" "event" "all" $true $resolvedRoot }
     if ($results.Count -ge $maxResults) {
@@ -2131,7 +2361,7 @@ function Invoke-Scanner {
         responseGuidance = $guidance
         riskAssessment = @{ level = $riskLevel; findingIds = @($stopFindings | ForEach-Object { $_.findingId }) }
         tool = "Invisible Payload Scanner"
-        toolVersion = "0.6.0"
+        toolVersion = "0.7.0"
         scanMode = $scanMode
         scannedAt = (Get-Date).ToString("o")
         rule = $rule
@@ -2394,6 +2624,86 @@ function Read-HttpRequest {
     }
 }
 
+function Show-ScannerFolderDialog {
+    param([switch]$Zip)
+    if (-not [Environment]::UserInteractive -or
+        [Threading.Thread]::CurrentThread.GetApartmentState() -ne [Threading.ApartmentState]::STA) {
+        throw "folder_picker_requires_desktop"
+    }
+    Add-Type -AssemblyName System.Windows.Forms
+    if (-not ('ScannerFolderWindow' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+
+public static class ScannerFolderWindow {
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetWindow(IntPtr owner, uint command);
+    [DllImport("user32.dll")]
+    private static extern bool IsWindowVisible(IntPtr window);
+    [DllImport("user32.dll")]
+    private static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
+    [DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr window);
+
+    public static bool PresentOwnedDialog(IntPtr owner) {
+        const uint GW_ENABLEDPOPUP = 6;
+        IntPtr dialog = GetWindow(owner, GW_ENABLEDPOPUP);
+        if (dialog == IntPtr.Zero || dialog == owner || !IsWindowVisible(dialog)) return false;
+        const uint SWP_NOSIZE = 1, SWP_NOMOVE = 2;
+        SetWindowPos(dialog, new IntPtr(-1), 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE);
+        // Windows controls keyboard focus. The named taskbar entry also stays accessible.
+        SetForegroundWindow(dialog);
+        return true;
+    }
+}
+'@
+    }
+    $owner = [System.Windows.Forms.Form]::new()
+    try {
+        $owner.Text = "Invisible Payload Scanner"
+        $owner.ShowInTaskbar = $true
+        $owner.Opacity = 0
+        # The ZIP dialog inherits its owner's z-order as soon as Windows creates it.
+        $owner.TopMost = $Zip.IsPresent
+        $owner.StartPosition = [System.Windows.Forms.FormStartPosition]::CenterScreen
+        $owner.Show()
+        if ($Zip) {
+            $dialog = [System.Windows.Forms.OpenFileDialog]::new()
+            $dialog.Filter = "ZIP (*.zip)|*.zip"
+            $dialog.RestoreDirectory = $true
+            $dialog.DereferenceLinks = $false
+        } else {
+            $dialog = [System.Windows.Forms.FolderBrowserDialog]::new()
+            $dialog.Description = "Invisible Payload Scanner"
+            $dialog.ShowNewFolderButton = $false
+        }
+        try {
+            # ShowDialog pumps Windows messages while it waits. Raise its native window once.
+            $present = [System.Windows.Forms.Timer]::new()
+            try {
+                $present.Interval = 100
+                $present.Add_Tick({
+                    if ([ScannerFolderWindow]::PresentOwnedDialog($owner.Handle)) { $present.Stop() }
+                })
+                $present.Start()
+                $choice = $dialog.ShowDialog($owner)
+            }
+            finally { $present.Dispose() }
+            if ($choice -eq [System.Windows.Forms.DialogResult]::Cancel) {
+                return @{ ok = $true; path = $null }
+            }
+            $selected = if ($Zip) { $dialog.FileName } else { $dialog.SelectedPath }
+            if ($choice -ne [System.Windows.Forms.DialogResult]::OK -or [string]::IsNullOrWhiteSpace($selected)) {
+                throw "The dialog did not return a folder."
+            }
+            return @{ ok = $true; path = $selected }
+        }
+        finally { $dialog.Dispose() }
+    }
+    finally { $owner.Dispose() }
+}
+
 function Get-RequestJson {
     param([string]$Body)
 
@@ -2407,6 +2717,7 @@ function ConvertTo-SafeApiErrorMessage {
     param([string]$Message)
 
     $text = [string]$Message
+    if ($text -in @('zip_invalid','zip_format','zip_encrypted','zip_link','zip_path','zip_limit')) { return $text }
     if ([string]::IsNullOrWhiteSpace($text)) {
         return "Request failed."
     }
@@ -2820,6 +3131,22 @@ try {
             }
             elseif ($request.method -eq "GET" -and $path -eq "/api/health") {
                 Send-Json -Client $client -Object @{ ok = $true; port = $Port }
+            }
+            elseif ($request.method -eq "POST" -and $path -in @("/api/select-folder","/api/select-zip")) {
+                if (-not (Test-ApiRequest -Request $request -ApiToken $apiToken -AllowedOrigins $allowedOrigins)) {
+                    Send-Json -Client $client -Object @{ ok = $false; error = "Invalid local session token." } -StatusCode 403
+                    continue
+                }
+                try {
+                    $selection = Show-ScannerFolderDialog -Zip:($path -eq "/api/select-zip")
+                }
+                catch {
+                    $errorCode = "folder_picker_failed"
+                    if ($_.Exception.Message -eq "folder_picker_requires_desktop") { $errorCode = "folder_picker_requires_desktop" }
+                    Send-Json -Client $client -Object @{ ok = $false; error = $errorCode } -StatusCode 500
+                    continue
+                }
+                Send-Json -Client $client -Object $selection
             }
             elseif ($request.method -eq "POST" -and $path -eq "/api/scan") {
                 if (-not (Test-ApiRequest -Request $request -ApiToken $apiToken -AllowedOrigins $allowedOrigins)) {

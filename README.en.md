@@ -1,40 +1,59 @@
-# Invisible Payload Scanner
+# Before you ask AI to install a tool
 
-**A Windows tool for checking AI-generated or downloaded projects before you run them.**
+**Invisible Payload Scanner** — a free, local safety check for vibe coding
 
-Paste a folder path and press Scan. Files are read, never executed or uploaded. No programming knowledge or additional package installation is needed.
+No installation / No data sent / Never runs the code it checks
 
-This package is **v0.6.0**, adding scan coverage, optional response guidance, reduced dependency-script noise, and checks for the October 2026 TensorLake and Cursor extension incidents. [Changes](docs/release-notes-v0.6.0.md) / [Published downloads](https://github.com/ryojihido/Invisible-Payload-Scanner/releases)
+It is a Windows tool for checking a downloaded tool or an AI-generated project before you run it. It reads files on your PC without running the project's code or uploading its contents. [日本語](README.md)
 
-Japanese: [README.md](README.md) / Security design and limitations: [SECURITY.md](SECURITY.md)
+![The start screen. The Folder or ZIP to screen box has Choose folder and Choose ZIP buttons and a location field. Below it are the green Check button and the notes Runs only on this PC, Sends no data and Never runs the checked code](docs/readme-start-en.png)
 
-![v0.6.0 start screen](docs/preview-v0.6.0-start.png)
+Choose **EN** in the upper-right corner for English labels.
 
 ## Get started in 3 steps
 
-1. **Download and extract the scanner.**
+1. **Download and extract the scanner ZIP.**
 
-   Choose a published zip from [Releases](https://github.com/ryojihido/Invisible-Payload-Scanner/releases), right-click it and choose Extract All. Keep `Start-InvisiblePayloadScanner.cmd`, `.ps1`, `www`, and `rules` together. Do not install, build or launch the project you want to check yet.
-2. **Start the scanner.**
+   [Download the Windows scanner (v0.7.0 ZIP)](https://github.com/ryojihido/Invisible-Payload-Scanner/releases/download/v0.7.0/InvisiblePayloadScanner-v0.7.0.zip). In File Explorer, right-click `InvisiblePayloadScanner-v0.7.0.zip` and choose **Extract All**. [Official release page](https://github.com/ryojihido/Invisible-Payload-Scanner/releases/tag/v0.7.0) · [How to verify the ZIP](#verify-download)
 
-   Double-click **`Start-InvisiblePayloadScanner.cmd` inside the extracted scanner folder**. Its browser screen opens. Leave the PowerShell window open. This step does not mean double-clicking executable files in the project being checked.
-3. **Choose the folder to check.**
+2. **Open `Start-InvisiblePayloadScanner.cmd` in the extracted scanner folder.**
 
-   Open the target folder in File Explorer, click the address bar and copy its path. Paste it into the scanner and press **Scan**. Quoted paths are accepted. You can normally leave Advanced settings closed.
+   Double-click **`Start-InvisiblePayloadScanner.cmd`**. The scanner opens in your browser. Leave the accompanying console window (titled "Invisible Payload Scanner") open while you use it. If you can't see the ending of the file name, turn on **File name extensions** in File Explorer to identify the `.cmd` file.
 
-If Windows shows a warning, first verify the source and file using the download verification instructions below. Do not dismiss warnings when unsure. On a managed PC, ask your administrator about execution restrictions.
+3. **Choose the tool you want to check, confirm its location and select Check.**
 
-The input is a **project folder**. Extract a zip before choosing it. This tool does not inspect image, video, PDF, executable or archive contents, and does not diagnose whole-PC infection.
+   To check `MyTool.zip`, select **Choose ZIP** in the browser and open `MyTool.zip` in the Windows dialog. If you already have the tool as a folder, select **Choose folder**.
 
-## Read these parts of the result
+   Check that **Folder or ZIP to screen** shows MyTool's location, then select **Check**. You can also paste the path or choose again. Cancelling keeps your previous entry.
 
-| Display | Meaning |
-| --- | --- |
-| **Findings** | Red means stop before running; yellow means review. “No findings” applies only to the checked scope. |
-| **Scope checked** | Unreadable files or cut-off checks are shown separately, even with zero findings. |
-| **What to do next (optional)** | How to save a record and seek help if you already performed a relevant operation. |
+<details>
+<summary>Which ZIPs can the scanner check directly?</summary>
 
-Unsupported images alone do not make a result dangerous. Empty folders and folders containing only unsupported files are reported as not assessed. **No findings or completed processing do not prove safety or recovery.**
+The scanner reads entries in memory. If the ZIP contains one top-level project folder, its README is treated as the project README. The scanner supports single-volume stored and Deflate ZIPs up to 64 MiB, with up to 10,000 entries and 128 MiB of expanded data in total. The per-file limit defaults to 20 MiB and can be changed in advanced settings. Scan coverage lists nested ZIPs and eligible files skipped for size. Encryption, corruption, links and unsafe names such as parent-directory references stop the scan with an explanation.
+
+</details>
+
+## After the scan
+
+![An example result card. Under the yellow verdict Please check a few things before running are README.md, line 2 and the reason for the finding, then Scope checked, Copy a summary to discuss with AI and a closed Show details](docs/readme-result-en.png)
+
+Start with the colored verdict on the result card and the sentence below it to see what needs a closer look before running the tool. The locations are in **Show findings table** under **Show details**. Then read **Scope checked**. If it says “Some parts could not be checked,” unreadable files or scan limits left gaps, even if there are zero findings. Zero findings means that no detection conditions matched in the parts the scanner checked.
+
+If you're unsure whether to proceed, pause the installation and open **What to do next (optional)** under **Show details**. Select **Save results as JSON**, also under Show details, to keep a record. Check the report for folder paths and usernames before sharing it. When you are finished, select **Exit the tool**.
+
+<details>
+<summary>See the screen with Show details open</summary>
+
+![The result with Show details open. It lists the file to review and how to get help, an explanation of the README instruction, What to do next (optional), the Save results as JSON button and Show findings table](docs/readme-details-en.png)
+
+</details>
+
+<details>
+<summary>More on saving results, getting help and cancelling a scan</summary>
+
+Open **Copy a summary to discuss with AI** to preview the text. It includes scope, finding count and up to 12 findings in priority order, with reasons and available line numbers. Files are numbered. Select **Copy this summary** and paste it when you choose to share it.
+
+An empty folder, or one containing only unsupported files such as images, produces “No eligible files were checked.” Check that you entered the folder containing the extracted tool.
 
 Only relevant execution findings offer “Not run / Run / Not sure.” **Downloading and scanning do not count as execution.** Installation is also distinct from launch or import. Answers do not change findings, severity or check coverage.
 
@@ -46,9 +65,26 @@ Reporting execution does not establish infection or trigger blanket advice to di
 - **For readable instructions**, open What to do next and choose Save response steps (text). Find the file in your browser's downloads. You can save without answering questions.
 - **After disconnecting**, the open results page and saved text remain readable. Closing or reloading the page loses the current result, so save what you need first.
 - **Cancel scan** stops the current attempt. A cancelled or failed attempt has no final result, and a previous result cannot be saved as if it came from that attempt.
-- **Quit tool** stops the local server. If the page does not respond, close the PowerShell window that launched this scanner.
+- **Exit the tool** stops the local server. If the page does not respond, close the console window titled "Invisible Payload Scanner".
 
 JSON and text reports may contain local paths and usernames. Review them before sharing. The tool does not send them to a support service.
+
+</details>
+
+<details>
+<summary>Version history and incident-specific checks</summary>
+
+[v0.7.0 release notes](docs/release-notes-v0.7.0.md)
+
+## Improvements in v0.7.0
+
+- Check a ZIP directly without extracting it (**Choose ZIP**). Folders and ZIPs can both be chosen in a Windows dialog.
+- A single-card layout. The result card shows the verdict, the file name and line of the most important finding, and the scope checked. Explanations, saving and the findings table are under **Show details**.
+- Detects text in the top-level `README.md` that asks an AI to act without your confirmation or to send credentials, shown as **AI instruction in README**.
+- `.md` and `.markdown` files are now part of the default invisible-character check.
+- Preview a summary for discussing results with AI before copying it. It contains no folder paths or file contents.
+- Dropped files are not read; the scanner points you to the selection buttons instead.
+- Switching languages after a result also updates the status line and progress. The launcher closes without waiting after a normal exit.
 
 ## Improvements in v0.6.0
 
@@ -65,7 +101,7 @@ The November 5, 2026 pre-release update adds known-version detection for TensorL
 - **TensorLake npm**: matches the affected `tensorlake@0.5.144` version and checks JS-family files under `node_modules/tensorlake/` against existing IOCs even with full node_modules scanning off. Lockfile proximity matches and dependency specifications remain candidates. This does not apply to the same-named PyPI package. [Research source](https://socket.dev/blog/tensorlake-compromise)
 - **Cursor-distributed Claude Code extension**: select the installed extension folder or a folder unpacked using a trusted method. A finding requires both the published attacker IP and SSH key label in the same `extension.js`. The corrected advisory covers `2.1.312` and `2.1.313`; names or versions alone do not establish malicious content. [Cursor advisory, corrected October 30](https://cursor.com/blog/claude-code-extension-security-notice)
 
-A project scan does not inspect IDE extensions outside its selected folder. Automatic VSIX/ZIP extraction, archive hash matching, and whole-host SSH or persistence checks are out of scope. Oversize bundles are reported as incomplete. Missing indicators do not prove safety; matching indicators do not prove execution or infection. If executed, consult support about the affected environment and persistence; uninstalling the extension or dependency alone may not resolve the incident. Rules and sources are bundled in `rules/v0.6/october-2026-incidents.json`.
+A project scan does not inspect IDE extensions outside its selected folder. A selected ZIP is checked directly, but automatic extraction of VSIX files or archives inside a ZIP, archive hash matching, and whole-host SSH or persistence checks are out of scope. Oversize bundles are reported as incomplete. Missing indicators do not prove safety; matching indicators do not prove execution or infection. If executed, consult support about the affected environment and persistence; uninstalling the extension or dependency alone may not resolve the incident. Rules and sources are bundled in `rules/v0.6/october-2026-incidents.json`.
 
 
 ## What's new in v0.5.0 "Evidence-First Supply Chain Scan"
@@ -88,17 +124,31 @@ v0.5.0 keeps the verdict card, scan cancel, SHA-256 verification, download-and-e
 - **Release authenticity (SHA-256)** — verify a downloaded zip is genuine in one line (below).
 - **Download-and-execute detection** — flags classic "fetch and run" such as `curl … | bash`, `iwr … | iex`, `powershell -enc …`, and LOLBins (`certutil` / `mshta` / `bitsadmin` / `rundll32`). Low on their own; escalated when combined with `postinstall`, `folderOpen`, etc.
 
+</details>
+
+<a id="verify-download"></a>
+
+<details>
+<summary>How to verify the ZIP and what to do if Windows shows a warning</summary>
+
 ## Verify it's genuine (optional, recommended)
 
-Before extracting, run this one line in PowerShell (adjust the file name to the version you downloaded):
+Before extracting the ZIP, open PowerShell in the folder containing the download and run the following command. Adjust the file name to match the version you downloaded.
 
 ```powershell
-Get-FileHash .\InvisiblePayloadScanner-v0.6.0.zip -Algorithm SHA256
+Get-FileHash .\InvisiblePayloadScanner-v0.7.0.zip -Algorithm SHA256
 ```
 
 If the displayed value matches the **zip SHA-256** listed on the GitHub Release page, you have confirmed a match with the published archive. This does not prove the code is safe. If it does not match, do not use it — download it again from the Release page. The startup PowerShell window also prints `Script SHA-256:` for the extracted `Start-InvisiblePayloadScanner.ps1` that is actually running. This is a different value from the zip archive's SHA-256. Code signing (Authenticode) is a future consideration; comparison against the SHA-256 listed on the GitHub Release is the current verification method.
 
 ---
+
+If Windows shows a warning, check the source and the ZIP before opening the scanner. Keep the launcher, the PowerShell script, `www`, and `rules` together. On a managed PC, ask your administrator about execution restrictions.
+
+</details>
+
+<details>
+<summary>Scan coverage, settings and limitations</summary>
 
 ## What it can find (overview)
 
@@ -205,13 +255,9 @@ By default, common generated folders and the scanner's own self-test folder are 
 
 `_selftest` and `_compound_selftest` are intentionally suspicious fixture folders created by the scanner self-test. They are excluded by default so a scan of this scanner's own development folder does not confuse test samples with a normal project finding.
 
-Markdown files are also excluded:
+Starting with v0.7.0, `.md` and `.markdown` files are part of the default invisible-character check. Explicit file-name exclusions still apply to that check. Through v0.6.0, `README.md;*.md` was excluded by default.
 
-```text
-README.md;*.md
-```
-
-Markdown documentation often contains emoji-related `U+FE0F` characters, and README files are usually not executed. If a project uses Markdown as a build input or code-generation source, remove this exclusion and scan again.
+The combined and supply-chain scans also inspect the selected folder's top-level `README.md` for text asking an AI to act without approval or send credentials. Open the findings table to see **AI instruction in README**, the line number and the reason for review. This line-based check looks for known English and Japanese expressions and can miss paraphrases or instructions spread across several lines. A finding describes the text in the file.
 
 ## Privacy and Safety
 
@@ -303,11 +349,17 @@ Recommended triage:
 
 ---
 
+</details>
+
+<details>
+<summary>Differences between releases</summary>
+
 ## Releases / which one should I use?
 
-This package is **v0.6.0**. Normally, keep the default setting that runs both checks. See [Releases](https://github.com/ryojihido/Invisible-Payload-Scanner/releases) for published downloads.
+This package is **v0.7.0**. Normally, keep the default setting that runs both checks. See [Releases](https://github.com/ryojihido/Invisible-Payload-Scanner/releases) for published downloads.
 
-- **v0.6.0** — scan coverage and incomplete-check reasons, optional response guidance, text export and reduced dependency-script noise.
+- **v0.7.0** — direct ZIP checks, folder and ZIP pickers, a single-card layout, README AI-instruction detection and an AI discussion summary.
+- **v0.6.0 (historical)** — scan coverage and incomplete-check reasons, optional response guidance, text export and reduced dependency-script noise.
 - **v0.5.0 Evidence-First Supply Chain Scan (historical)** — adds confirmed npm incident version/IOC matching and targeted dependency inspection, including import-time payload patterns.
 - **v0.4.1 Verdict-First UX (historical)** — v0.4.0 plus a fix for scan failures in folders containing multi-GB model files.
 - **v0.4.0 Verdict-First UX (historical)** — verdict + next steps, scan cancel, SHA-256 verification, download-and-execute detection. It had a bug that could stop scans in folders containing multi-GB model files; v0.4.1 fixes it.
@@ -319,6 +371,8 @@ This package is **v0.6.0**. Normally, keep the default setting that runs both ch
 Existing `v0.1.0` release assets are kept as-is and not replaced. Use `v0.5.0` or later when you need the confirmed npm incident checks as well as the large-file scan fix.
 
 ---
+
+</details>
 
 - Japanese README: [README.md](README.md)
 - Security policy & reporting scope: [SECURITY.md](SECURITY.md) / [SECURITY.ja.md](SECURITY.ja.md)
