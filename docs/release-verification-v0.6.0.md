@@ -1,61 +1,50 @@
-# v0.6.0 配布前検証
+# v0.6.0 pre-release verification
 
-> **最新の配布候補は2026年11月5日に更新済みです。** TensorLake / Cursor対応、再検証結果、新ZIPのSHA-256は [11月5日の追加検証](verification-october-incidents-2026-11-05.md) を参照してください。以下の10月21日のサイズ・ハッシュ・15ファイル構成は旧候補の履歴であり、現在のdistには適用しません。
+Verified on 2026-11-05. This is an unpublished release candidate. The v0.6.0 version is retained because the earlier candidate was not released. This change does not publish a GitHub Release.
 
-確認日：2026年10月21日。状態：**ローカルの配布候補を作成・検証済み。未公開。** commit、push、PR作成、merge、GitHub Release操作は行っていません。
+## Scope
 
-## 配布物
+The release adds scan-completion reporting, optional response guidance and text export, narrower dependency-script triage, explicit failure for missing or invalid rules, and October 2026 TensorLake / Cursor incident checks. The scanner remains local and read-only. It does not execute scanned code, send scan results, remove malware, modify credentials, or establish infection or recovery.
 
-- ZIP：`dist/InvisiblePayloadScanner-v0.6.0.zip`
-- サイズ：149,963 bytes
-- SHA-256：`924C44CE2F3F2B67C6C682C970A1B02626FE89F48142427253C7D862DAED4FE1`
-- チェックサム：`dist/InvisiblePayloadScanner-v0.6.0.zip.sha256`
-- ファイル別ハッシュ一覧：`dist/InvisiblePayloadScanner-v0.6.0.manifest.json`
+TensorLake detection covers npm `tensorlake@0.5.144` and targeted JS-family files in that dependency. Cursor detection requires both published indicators in the same `extension.js`; extension name or version alone does not trigger a finding. Source references and the corrected advisory date are recorded in `rules/v0.6/october-2026-incidents.json`.
 
-ZIP内は単一の `InvisiblePayloadScanner-v0.6.0` フォルダーです。本体・ランチャー・画面・ルール5ファイル・日英READMEとSECURITY・LICENSE・起動画面画像・変更点の計15ファイルを明示して梱包しました。テスト、内部計画、検証ログ、スキャン結果、Git情報は含めていません。
+## Validation
 
-全15ファイルについて、展開後のSHA-256と作業元のファイルが一致しました。README等のローカル参照リンクも有効です。配布テキストに実ユーザーのパスや認証情報の代表的な実値形式が混入していないことを確認し、画像は入力欄が空の起動画面を目視確認しました。パターン照合を秘密情報の完全な不存在証明とは扱いません。
-
-旧v0.5.0 ZIPのハッシュは既存リリースノートと一致し、変更していません。
-
-## 起動と操作の確認
-
-| 項目 | 結果 |
+| Check | Result |
 | --- | --- |
-| ZIPの展開 | 新規フォルダーへ展開。日本語と空白を含むパスで確認 |
-| ランチャー | CRLFを確認。実際の `cmd.exe /d /c` から同梱CMDを実行し、Windows PowerShell 5.1・既定ブラウザが起動。マウスでのダブルクリック自体は行っていない |
-| 起動時ハッシュ | 展開したPS1のSHA-256と表示値が一致。標準エラー出力なし |
-| 起動・停止 | 127.0.0.1上のサーバー起動、認証付き停止、停止後の待受終了を確認 |
-| スキャンAPI | 通常APIとNDJSON、検査範囲、Origin / Host / トークン拒否、安全ヘッダーの16チェック成功 |
-| 画面 | v0.6.0表示。日英切替、狭い画面の実幅533pxで横はみ出しなし |
-| キーボード | パス入力からTabで詳細設定へ移動、Enterで開閉、Tabでスキャン開始へ移動してEnterで実行 |
-| JSON保存 | ユーザーの実操作で保存された2回分のJSONを読み取り確認済み。最新版ZIPのAPI結果もJSONとして解析成功 |
-| テキスト保存 | ZIP展開版で、ユーザーが保存ファイルを開き日本語を読めたことを確認 |
-| サーバー停止後 | 開いている結果の案内が残り、テキスト保存ボタンが有効なことを確認 |
+| October incident regression | 62 checks passed on PowerShell 7 and Windows PowerShell 5.1; the final 5.1 run used the extracted archive |
+| Existing self-test | Passed on both engines: 3 invisible-Unicode findings and 32 supply-chain findings |
+| Dependency triage regression | 56 checks passed on each engine |
+| Coverage regression | 42 checks passed on each engine |
+| Reparse-point boundary regression | 2 checks passed on each engine |
+| UI regression | 40 checks passed using isolated DOM/network test doubles |
+| October incident HTTP API | 10 checks passed against the packaged scanner |
+| Existing HTTP API security regression | 16 checks passed, including authentication, Origin/Host rejection, security headers, NDJSON and partial coverage |
+| Packaged startup/shutdown | Windows PowerShell 5.1 startup with NoBrowser, authenticated /api/stop, process exit and empty stderr confirmed |
+| Static validation | PowerShell syntax, test JavaScript syntax, six rule JSON files and Git whitespace checks passed |
+| Artifact identity | All 16 packaged files matched the working sources and extracted archive by SHA-256 |
 
-保存確認ではブラウザ自動操作のダウンロード完了イベントがタイムアウトしました。ダウンロード一覧への制限を迂回せず、ユーザーによる実ファイル確認を根拠にしました。ブラウザが返さなかった保存パスを推測して検証済みとはしていません。
+The incident regression includes clean adjacent versions and clean same-version extension fixtures, single indicators, lookalike addresses, indicators split between files, quoted documentation, masking, file-size limits, real regex timeouts, and missing/invalid rule packs.
 
-## 自動検証
+All scan inputs were inert synthetic fixtures. Payloads, install hooks and scanned code were not executed. Existing tests with direct-deletion cleanup were run in isolated copies with cleanup changed to retain fixtures; the missing-rule test renamed its disposable copy. Assertions and production scan logic were unchanged. The test retention changes are not included in the distributed scanner.
 
-- ZIP展開版の既存 `-SelfTest` 成功：不可視文字3件、供給網32件。
-- 検査範囲の回帰：42チェック成功。
-- 過剰警告と危険指標維持の回帰：Windows PowerShell 5.1 / PowerShell 7で各56チェック成功。
-- 画面分岐・保存文面・古い結果防止：40チェック成功。
-- リンク境界：Windows PowerShell 5.1 / PowerShell 7で各2チェック成功。
-- PowerShell構文、ルールJSON、差分の空白確認済み。CMDは必要なCRLFを保ち、`git -c core.whitespace=cr-at-eol diff --check` で確認。
+Windows PowerShell 5.1 policy-registry access and PowerShell 7 junction creation were blocked inside the sandbox. Those checks passed outside that sandbox without changing execution policy or persistent permissions. An initial test-harness shutdown URL was incorrect; after changing it to the implemented /api/stop endpoint, startup and authenticated shutdown passed.
 
-検査対象のコマンド・hook・install/buildは実行していません。検証用サーバーと合成データ、展開・診断用の一時資材は終了後に片付けています。
+Before submission, the current source was compared with the tested copy, the archive and manifest were rechecked, and the 62 incident / 40 UI checks were rerun successfully. The start-screen image was visually checked for personal paths and result data. Public files were checked for private paths and credential-like content; the known match in production source was the existing secret-key-header masking expression. Pattern checks do not establish the absolute absence of secrets.
 
-## 配布前に修正した点
+## Local archive
 
-版番号をv0.6.0に揃え、README・日英説明・起動画面・リリースノートを更新しました。画面の古い「PC全体スキャン向けにしきい値を上げる」案内を、既定値と変更時の見逃しの説明に改めました。
+- File: `InvisiblePayloadScanner-v0.6.0.zip`
+- Size: 153,912 bytes
+- SHA-256: `B633675EE52F4904F6D86C6218946B9A2B8B9D85588DDB3CA6263D6FBC428501`
+- Layout: one `InvisiblePayloadScanner-v0.6.0` folder, containing 16 explicitly selected files.
 
-実CMD起動の環境では `Get-FileHash` が見つからず、従来コードが起動時ハッシュの失敗を表示するだけで継続していました。.NETのSHA-256計算を主処理とし、コマンドの自動読み込みへの依存をなくしました。計算に失敗した場合は起動を止め、別方式へ切り替えません。修正後の最終ZIPから再起動し、正しいハッシュを確認しました。
+The archive, manifest and checksum remain local under the ignored dist directory. Tests, internal plans, logs, backups and scan results are excluded from the archive. The previous unpublished candidate was retained before replacement. A future Release upload must be separately authorized and downloaded again to verify this checksum; no remote artifact has been verified or published here.
 
-## 残る確認と公開時の扱い
+## Limits and checks not performed
 
-スクリーンリーダーによる実音声の確認、複数の初見利用者によるユーザビリティ調査、OSの回線を実際に切った試験は行っていません。キーボード・画面・サーバー停止の確認を、それらの代わりの合格証明にはしません。
+Live malware variants, execution inside an IDE, whole-device infection or recovery, and actual macOS execution were not tested. The Cursor fixtures cover the published macOS and Windows indicators, not those operating systems' runtime behavior.
 
-静的検査の限界と既存の複合検出に残る誤検知は、同梱SECURITYと変更点に記載しています。新しい攻撃検出や感染・復旧の保証をうたう更新ではありません。
+No new manual browser download, keyboard, screen-reader or physical network-disconnection test was performed in this update. Earlier October 21 checks covered browser operation and user-confirmed JSON/text saves; screen-reader and first-time-user testing remained incomplete.
 
-公開するときは、このZIPと同じハッシュをReleaseに記載し、ダウンロードし直したZIPも照合してください。内容を変更した場合はZIPを再作成し、ハッシュと本記録を更新する必要があります。公開は別途ユーザーの明示依頼が必要です。
+Select the actual extension folder for Cursor checks. VSIX/ZIP extraction or hash scanning, SSH settings, persistence, and extensions outside the selected root are out of scope. Renaming or obfuscating the indicators can evade these rules; a test bundle quoting both indicators can match. Existing compound-heuristic false positives may remain.
