@@ -12,7 +12,7 @@ class Element {
   click() { return this.events.click?.(); }
 }
 const nodes = new Map();
-const document = { getElementById:id => { if(!nodes.has(id)) nodes.set(id,new Element()); return nodes.get(id); }, createElement:tag=>new Element(tag), querySelectorAll:()=>[], documentElement:new Element('html') };
+const document = { getElementById:id => { if(!nodes.has(id)) nodes.set(id,new Element()); return nodes.get(id); }, createElement:tag=>new Element(tag), querySelectorAll:()=>[], documentElement:new Element('html'), events:{}, addEventListener(name, fn){ this.events[name]=fn; } };
 const html = fs.readFileSync(path.join(__dirname,'../www/index.html'),'utf8');
 const script = html.split('<script>')[1].split('</script>')[0];
 const sandbox = {document,localStorage:{getItem:()=>null,setItem:()=>{}},navigator:{language:'ja'},console,Blob,URL,AbortController,TextDecoder,ReadableStream,fetch:async()=>{throw new Error('offline');}};
@@ -91,7 +91,40 @@ for(const lang of ['ja','en']){
  check(run('getVerdict(docOnly).note')===run('t("verdictCard.yellow.fpNote")'),'documentation-only findings keep the false-positive note');
  check(run('getVerdict(mixed).note')===run('t("verdictCard.yellow.readmeNote")') && run('getResultGuide(mixed)').includes(run('t("guide.readmeInstruction")')),'mixed results still explain the README instruction');
 }
+const scriptRow={category:'npm-script-danger-term',severity:'medium',pathContext:'project',path:'package.json',line:3};
+const iocRow={category:'known-ioc-string',severity:'critical',pathContext:'project',path:'index.js',line:9};
+sandbox.scriptOnly={...good,results:[scriptRow],matchCount:1,summary:{medium:1},signalSummary:{medium:1}};
+sandbox.iocOnly={...good,results:[iocRow,scriptRow],matchCount:2,summary:{critical:1,medium:1},signalSummary:{critical:1,medium:1}};
+for(const lang of ['ja','en']){
+ run(`currentLang='${lang}'`);
+ check(run('getVerdict(scriptOnly).note')===run('t("verdictCard.yellow.notProof")'),'yellow finding says it is not proof of malware');
+ check(run('getVerdict(iocOnly).level')==='red' && run('getVerdict(iocOnly).note')!==run('t("verdictCard.yellow.notProof")'),'red finding never says it may be harmless');
+ const readmeWhere=lang==='en'?'README.md, line 2: ':'README.md の2行目：';
+ check(run('getVerdict(readmeOnly).summary')===readmeWhere+run('shareReason(readmeRow, currentLang==="en")'),'result card sentence shows file name, line and the fixed reason of the top finding');
+ sandbox.noLine={...good,results:[{...scriptRow,line:undefined,path:'pkg/package.json'}],matchCount:1,summary:{medium:1}};
+ check(run('getVerdict(noLine).summary').startsWith(lang==='en'?'package.json: ':'package.json：'),'finding without a line shows the file name only');
+ sandbox.noPath={...good,results:[{...scriptRow,path:undefined}],matchCount:1,summary:{medium:1}};
+ check(run('getVerdict(noPath).summary')===run(`shareReason(${JSON.stringify(scriptRow)}, currentLang==="en")`),'finding without a path shows the reason only');
+ check(run('t("verdictCard.yellow.readmeNote")').includes(lang==='en'?'line shown above':'上に示した行'),'README note points to the line on the card');
+ const iocSummary=run('getVerdict(iocOnly).summary');
+ check(iocSummary.startsWith((lang==='en'?'index.js, line 9: ':'index.js の9行目：')+run(`shareReason(${JSON.stringify(iocRow)}, currentLang==="en")`)) && iocSummary.includes(run('ux("moreFindings",{n:1})')),'result card sentence starts with the highest priority finding and counts the rest');
+ check(run('t("buttons.scan")')===(lang==='en'?'Check':'チェックする'),'start button says plainly that it starts the check');
+ check(run('getVerdict(data).summary')===undefined || run('getVerdict(data).summary')==='','no findings has no finding sentence');
+ check(!run('t("buttons.scan")').includes(lang==='en'?'safe':'安全') && !run('ux("zeroComplete")').includes(lang==='en'?'safe':'安全'),'start button and zero result never promise safety');
+}
 run("currentLang='ja'");
+run('renderVerdictCard(iocOnly)');
+check(document.getElementById('moreDetails').open===true,'red result shows the details holding the JSON save button');
+run('renderVerdictCard(readmeOnly)');
+check(document.getElementById('moreDetails').open===false,'yellow result keeps details folded');
+const i18nKeys=run('Object.keys(I18N.ja)');
+check(i18nKeys.every(k=>run(`typeof I18N.en[${JSON.stringify(k)}]`)==='string'),'all Japanese labels have English equivalent');
+let defaultPrevented=0, filesRead=false;
+const dropEvent={preventDefault(){defaultPrevented++;},dataTransfer:{get files(){filesRead=true;return [];},get items(){filesRead=true;return [];}}};
+document.events.dragover(dropEvent);
+document.events.drop(dropEvent);
+check(defaultPrevented===2 && !filesRead,'dropped files are neither opened by the browser nor read');
+check(document.getElementById('folderStatus').dataset.i18n==='drop.unsupported','drop explains how to choose the target instead');
 const keys=run('Object.keys(UX.ja)');
 check(keys.every(k=>run(`typeof UX.en[${JSON.stringify(k)}]`)==='string'),'all Japanese text has English equivalent');
 async function main(){

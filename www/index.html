@@ -7,13 +7,14 @@
   <style>
     :root {
       color-scheme: light;
-      --bg: #f6f7f9;
+      --bg: #f5f4f0;
       --panel: #ffffff;
-      --ink: #1c2430;
-      --muted: #667085;
-      --line: #d8dee8;
-      --accent: #1f6feb;
-      --accent-dark: #174ea6;
+      --ink: #1f2328;
+      --muted: #5c6066;
+      --line: #e3e1db;
+      --accent: #2f7462;
+      --accent-dark: #245a4c;
+      --focus: #1f6feb;
       --danger: #b42318;
       --critical: #7a271a;
       --high: #b42318;
@@ -23,182 +24,142 @@
       --warn-bg: #fff4d6;
       --ok: #067647;
       --mono: Consolas, "Cascadia Mono", "Yu Gothic UI", monospace;
-      font-family: "Segoe UI", "Yu Gothic UI", sans-serif;
+      font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif;
     }
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     body {
       margin: 0;
       background: var(--bg);
       color: var(--ink);
       font-size: 15px;
+      line-height: 1.6;
     }
-    header {
-      background: #111827;
-      color: #fff;
-      padding: 18px 28px;
-      border-bottom: 4px solid #3b82f6;
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 28px 20px 40px;
     }
-    .title-row {
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 18px;
+    }
+    .app-header {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
       align-items: center;
+      gap: 12px;
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--line);
     }
-    .header-main {
-      flex: 1 1 auto;
-      min-width: 260px;
+    .brand { display: flex; align-items: center; gap: 12px; flex: 1 1 260px; min-width: 0; }
+    .brand svg { flex: none; color: var(--ink); }
+    h1 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: 0; line-height: 1.3; }
+    .subtitle { color: var(--muted); font-size: 14px; }
+    .header-tools { display: flex; align-items: center; gap: 8px; }
+    .release-badge {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 12px;
+      color: var(--muted);
     }
     .language-switch {
       display: inline-flex;
-      gap: 4px;
-      padding: 3px;
-      border: 1px solid rgba(255,255,255,.28);
-      border-radius: 8px;
-      background: rgba(255,255,255,.08);
-    }
-    .language-switch button {
-      min-width: 42px;
-      padding: 6px 9px;
-      border-radius: 6px;
-      background: transparent;
-      color: #cbd5e1;
-      font-size: 12px;
-    }
-    .language-switch button.active {
-      background: #fff;
-      color: #172033;
-    }
-    h1 {
-      margin: 0;
-      font-size: 22px;
-      font-weight: 650;
-      letter-spacing: 0;
-    }
-    .release-badge {
-      border: 1px solid rgba(255,255,255,.35);
-      border-radius: 999px;
-      padding: 4px 9px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #dbeafe;
-      background: rgba(59,130,246,.18);
-    }
-    .subtitle {
-      margin-top: 6px;
-      color: #cbd5e1;
-      font-size: 13px;
-    }
-    main {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 24px;
-    }
-    section {
-      background: var(--panel);
+      gap: 2px;
+      padding: 2px;
       border: 1px solid var(--line);
       border-radius: 8px;
-      padding: 18px;
-      margin-bottom: 18px;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 14px;
+    .language-switch button {
+      min-width: 40px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
     }
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+    .language-switch button.active { background: var(--ink); color: #fff; }
+    .target-box {
+      border: 1.5px dashed #a9b4c2;
+      border-radius: 12px;
+      padding: 24px 20px 20px;
+      text-align: center;
     }
-    .span-12 { grid-column: span 12; }
-    .folder-input { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .folder-input input { flex: 1 1 240px; min-width: 0; }
+    .target-box svg { color: var(--muted); }
+    .target-label { display: block; margin: 8px 0 14px; font-size: 17px; font-weight: 700; color: var(--ink); }
+    .picker-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 14px; }
+    .target-box input { text-align: left; }
+    .target-box .hint { margin-top: 8px; }
     #folderStatus:empty { display: none; }
-    .span-6 { grid-column: span 6; }
-    .span-4 { grid-column: span 4; }
-    .span-3 { grid-column: span 3; }
-    label {
-      font-size: 13px;
-      color: #344054;
-      font-weight: 650;
-    }
+    #folderStatus { color: #344054; font-weight: 600; }
+    label { font-size: 13px; color: #344054; font-weight: 650; }
     input, select, textarea {
       width: 100%;
       border: 1px solid #b9c2d0;
-      border-radius: 6px;
+      border-radius: 8px;
       padding: 10px 11px;
       font: inherit;
       background: #fff;
       color: var(--ink);
     }
-    textarea {
-      min-height: 74px;
-      resize: vertical;
-      font-family: var(--mono);
-    }
-    .hint {
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.5;
-    }
-    .notice {
-      border: 1px solid #b9c2d0;
-      background: #f8fafc;
-      border-radius: 8px;
-      padding: 10px 12px;
-      color: #344054;
-      font-size: 13px;
-      line-height: 1.55;
-      margin-top: 10px;
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      margin-top: 16px;
-    }
+    textarea { min-height: 74px; resize: vertical; font-family: var(--mono); }
+    .hint { color: var(--muted); font-size: 13px; line-height: 1.55; }
     button {
       border: 1px solid transparent;
-      border-radius: 6px;
-      padding: 10px 14px;
+      border-radius: 8px;
+      padding: 10px 16px;
       font: inherit;
       font-weight: 650;
       cursor: pointer;
-      background: #e9eef7;
-      color: #172033;
+      background: #efeee9;
+      color: var(--ink);
     }
-    button.primary {
-      background: var(--accent);
-      color: #fff;
-    }
+    button:hover { background: #e6e4dd; }
+    button.secondary { background: transparent; border-color: var(--line); }
+    button.primary { background: var(--accent); color: #fff; }
     button.primary:hover { background: var(--accent-dark); }
-    button:disabled {
-      opacity: .55;
-      cursor: wait;
-    }
-    .status {
+    button.cta { display: block; width: 100%; margin-top: 18px; padding: 15px; font-size: 17px; border-radius: 10px; }
+    button:disabled { opacity: .55; cursor: wait; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .trust {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px 18px;
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
       color: var(--muted);
-      min-height: 24px;
+      font-size: 13px;
     }
+    .trust li::before { content: "✓ "; color: var(--accent); font-weight: 700; }
+    .status { color: var(--muted); min-height: 0; margin-top: 10px; text-align: center; font-size: 14px; }
+    .status:empty { display: none; }
+    .advanced-settings { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .advanced-settings > summary { color: var(--muted); font-size: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; margin-top: 12px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .span-12 { grid-column: span 12; }
+    .span-6 { grid-column: span 6; }
+    .span-4 { grid-column: span 4; }
+    .span-3 { grid-column: span 3; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
     .progress-wrap {
       display: none;
       width: 100%;
-      margin-top: 12px;
+      margin-top: 14px;
       border: 1px solid var(--line);
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 12px;
-      background: #fbfcfe;
+      background: #fbfaf7;
     }
-    .progress-top-right {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .progress-top-right button {
-      padding: 4px 12px;
-      font-size: 12px;
-    }
+    .progress-top-right { display: inline-flex; align-items: center; gap: 10px; }
+    .progress-top-right button { padding: 4px 12px; font-size: 12px; }
     .progress-top {
       display: flex;
       justify-content: space-between;
@@ -209,50 +170,54 @@
       font-size: 13px;
       font-weight: 650;
     }
-    .progress-track {
-      height: 12px;
-      overflow: hidden;
-      border-radius: 999px;
-      background: #dbe4f0;
-      position: relative;
-    }
-    .progress-bar {
-      width: 0%;
-      height: 100%;
-      background: linear-gradient(90deg, #1f6feb, #00a6a6);
-      transition: width .2s ease;
-    }
-    .progress-bar.indeterminate {
-      width: 38%;
-      position: absolute;
-      animation: pulse-progress 1.2s ease-in-out infinite;
-    }
-    .progress-detail {
-      margin-top: 8px;
-      color: var(--muted);
-      font-size: 13px;
-      word-break: break-all;
-    }
-    @keyframes pulse-progress {
-      0% { left: -40%; }
-      100% { left: 102%; }
-    }
-    .summary {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(120px, 1fr));
-      gap: 10px;
-    }
-    .metric {
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 12px;
-      background: #fbfcfe;
-    }
-    .metric strong {
+    .progress-track { height: 10px; overflow: hidden; border-radius: 999px; background: #e3e1db; position: relative; }
+    .progress-bar { width: 0%; height: 100%; background: var(--accent); transition: width .2s ease; }
+    .progress-bar.indeterminate { width: 38%; position: absolute; animation: pulse-progress 1.2s ease-in-out infinite; }
+    .progress-detail { margin-top: 8px; color: var(--muted); font-size: 13px; word-break: break-all; }
+    .progress-wrap .hint { margin-top: 8px; }
+    @keyframes pulse-progress { 0% { left: -40%; } 100% { left: 102%; } }
+    .result-heading { margin: 0 0 12px; color: var(--muted); font-size: 14px; font-weight: 600; }
+    .verdict-card { border: 1px solid var(--line); border-left: 6px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+    .verdict-card.red { border-left-color: #d92d20; background: #fff6f5; }
+    .verdict-card.yellow { border-left-color: #dc8a00; background: #fffbf0; }
+    .verdict-card.green { border-left-color: #17b26a; background: #f3fcf7; }
+    .verdict-card.neutral { border-left-color: #64748b; background: #f6f7f9; }
+    .verdict-title { margin: 0 0 6px; font-size: 19px; font-weight: 700; }
+    .verdict-summary { margin: 0 0 6px; font-size: 16px; }
+    .verdict-note { margin: 0; font-size: 14px; color: #475467; }
+    .verdict-steps { margin: 8px 0 0; padding: 0; list-style: none; line-height: 1.8; overflow-wrap: anywhere; }
+    .verdict-details-text { margin-top: 8px; font-size: 14px; line-height: 1.65; white-space: pre-wrap; color: #344054; }
+    .coverage-card { margin-top: 14px; font-size: 14px; }
+    .coverage-card strong { display: block; }
+    .coverage-card.partial strong, .coverage-card.unknown strong, .coverage-card.not_assessed strong { color: var(--medium); }
+    .coverage-card p { margin: 4px 0; color: var(--muted); font-size: 13px; }
+    .coverage-card li { overflow-wrap: anywhere; }
+    .share-panel { margin-top: 16px; }
+    .share-panel > summary {
+      list-style: none;
       display: block;
-      font-size: 24px;
-      margin-top: 4px;
+      text-align: center;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-weight: 650;
     }
+    .share-panel > summary::-webkit-details-marker { display: none; }
+    .share-panel > summary:hover { background: #f5f4f0; }
+    .share-panel pre { background: #f8f8f6; border: 1px solid var(--line); border-radius: 8px; padding: 12px; font-size: 13px; }
+    #shareStatus { margin-left: 10px; color: var(--muted); }
+    .more-details { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+    .more-details > summary { font-weight: 650; color: #344054; }
+    .guidance-card details { margin: 12px 0; }
+    .guidance-card p, .guidance-card li { line-height: 1.65; }
+    .guidance-card select { display: block; width: 100%; margin: 8px 0 16px; }
+    .guidance-card summary, .guidance-card li { overflow-wrap: anywhere; }
+    .guidance-card li { margin-bottom: 12px; }
+    .technical-results { margin-top: 16px; }
+    summary { cursor: pointer; }
+    .summary { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; margin-top: 12px; }
+    .metric { border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: #fbfaf7; }
+    .metric strong { display: block; font-size: 22px; margin-top: 2px; }
     .metric.critical { border-color: #f04438; background: #fff5f3; }
     .metric.high { border-color: #f97066; background: #fff8f6; }
     .metric.medium { border-color: #fdb022; background: #fffbeb; }
@@ -282,143 +247,85 @@
       color: #5f4700;
       display: none;
     }
-    .assurance {
-      border: 1px solid #abefc6;
-      background: #f3fcf7;
-      border-radius: 8px;
-      padding: 10px 12px;
-      color: #067647;
-      font-size: 13px;
-      line-height: 1.55;
-      margin-bottom: 14px;
-    }
-    .verdict-card {
-      border: 2px solid var(--line);
-      border-radius: 8px;
-      padding: 16px 18px;
-      margin-bottom: 16px;
-    }
-    .verdict-card.red { border-color: #f04438; background: #fff5f3; }
-    .verdict-card.yellow { border-color: #fdb022; background: #fffbeb; }
-    .verdict-card.green { border-color: #17b26a; background: #f3fcf7; }
-    .verdict-title {
-      margin: 0 0 10px;
-      font-size: 18px;
-      font-weight: 700;
-    }
-    .verdict-steps {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      line-height: 1.8;
-    }
-    .verdict-note {
-      margin-top: 8px;
-      font-size: 13px;
-      color: #475467;
-      line-height: 1.55;
-    }
-    .verdict-card details { margin-top: 10px; }
-    .verdict-card summary {
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 650;
-      color: #344054;
-    }
-    .verdict-details-text {
-      margin-top: 8px;
-      font-size: 13px;
-      line-height: 1.6;
-      white-space: pre-wrap;
-      color: #344054;
-    }
-    .results-table-wrap {
-      width: 100%;
-      overflow-x: auto;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 14px;
-      table-layout: fixed;
-    }
-    .results-table {
-      min-width: 1080px;
-    }
+    .results-table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; table-layout: fixed; }
+    .results-table { min-width: 1000px; }
     .col-file { width: 25%; }
     .col-location { width: 7%; }
     .col-severity { width: 8%; }
     .col-category { width: 14%; }
     .col-match { width: 17%; }
     .col-detail { width: 29%; }
-    th, td {
-      border-bottom: 1px solid var(--line);
-      padding: 9px 8px;
-      text-align: left;
-      vertical-align: top;
-      overflow-wrap: anywhere;
-    }
-    th {
-      background: #f2f5f9;
-      font-size: 13px;
-      color: #344054;
-    }
+    th, td { border-bottom: 1px solid var(--line); padding: 9px 8px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    th { background: #f5f4f0; font-size: 13px; color: #344054; }
     .mono { font-family: var(--mono); font-size: 13px; }
-    .result-detail {
-      line-height: 1.5;
-      white-space: pre-wrap;
-    }
+    .result-detail { line-height: 1.5; white-space: pre-wrap; }
     .danger { color: var(--danger); font-weight: 700; }
     .ok { color: var(--ok); font-weight: 700; }
     .hidden { display: none; }
-    @media (max-width: 760px) {
-      main { padding: 14px; }
+    .app-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 13px; }
+    @media (max-width: 600px) {
+      main { padding: 14px 10px 28px; }
+      .card { padding: 18px 14px; }
       .span-6, .span-4, .span-3 { grid-column: span 12; }
-      .summary { grid-template-columns: 1fr 1fr; }
       table { font-size: 13px; }
     }
-    .coverage-card, .guidance-card { border: 1px solid #64748b; border-radius: 10px; padding: 16px; margin: 16px 0; }
-    .coverage-card.partial { border-left: 5px solid #f59e0b; }
-    .coverage-card p, .guidance-card p, .guidance-card li { line-height: 1.65; }
-    .guidance-card details { margin: 12px 0; }
-    .guidance-card select { display: block; width: 100%; margin: 8px 0 16px; }
-    .guidance-card summary, .coverage-card li, .guidance-card li { overflow-wrap: anywhere; }
-    .guidance-card li { margin-bottom: 12px; }
-    .technical-results { margin-top: 20px; }
-    summary { cursor: pointer; }
-    .verdict-card.neutral { border-color: #64748b; background: #f1f5f9; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="title-row">
-      <div class="header-main">
-        <h1>Invisible Payload Scanner</h1>
-        <div class="subtitle" data-i18n="subtitle">不可視Unicode + npm / import時実行 / エディタ自動実行 / Git hook の実行前チェック</div>
-      </div>
-      <span class="release-badge" data-i18n="release.label">v0.6.0</span>
-      <div class="language-switch" aria-label="Language">
-        <button id="langJa" type="button" data-lang="ja">JA</button>
-        <button id="langEn" type="button" data-lang="en">EN</button>
-      </div>
-    </div>
-  </header>
   <main>
-    <section>
-      <div class="assurance" data-i18n="assurance.line">このツールはファイルを読むだけで、実行・送信はしません。結果はこのPCの中だけに表示されます。</div>
-      <div class="grid">
-        <div class="field span-12">
-          <label for="rootPath" data-i18n="rootPath.label">調べたいフォルダーまたはZIP</label>
-          <div class="folder-input">
-            <button id="chooseFolder" type="button" data-i18n="folder.choose">フォルダーを選ぶ</button>
-            <button id="chooseZip" type="button" data-i18n="zip.choose">ZIPを選ぶ</button>
-            <input id="rootPath" type="text" aria-describedby="folderHint" placeholder="例: C:\path\to\project または D:\work\repo" data-i18n-placeholder="rootPath.placeholder">
+    <section class="card scan-card">
+      <header class="app-header">
+        <div class="brand">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg>
+          <div>
+            <h1>Invisible Payload Scanner</h1>
+            <div class="subtitle" data-i18n="subtitle">動かす前に、ちょっと確認。</div>
           </div>
-          <div id="folderHint" class="hint" data-i18n="rootPath.hint">場所を確認してから「スキャン開始」を押してください。パスを直接入力したり、貼り付けたりすることもできます。</div>
-          <div id="folderStatus" class="hint" role="status"></div>
         </div>
-        <div class="span-12 notice" data-i18n="notice.default">通常はこのままスキャンできます。下の詳細設定は、対象ファイルを絞りたい時や誤検知を減らしたい時だけ変更してください。</div>
-        <details class="span-12 advanced-settings"><summary data-i18n="settings.details">詳細設定（通常は変更不要）</summary><div class="grid">
+        <div class="header-tools">
+          <span class="release-badge" data-i18n="release.label">v0.6.0</span>
+          <div class="language-switch" role="group" aria-label="Language">
+            <button id="langJa" type="button" data-lang="ja">JA</button>
+            <button id="langEn" type="button" data-lang="en">EN</button>
+          </div>
+        </div>
+      </header>
+      <div class="target-box">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v3"/><path d="M3 7v10a2 2 0 0 0 2 2h7"/><circle cx="17" cy="16" r="3"/><path d="M19.2 18.2L21 20"/></svg>
+        <label class="target-label" for="rootPath" data-i18n="rootPath.label">調べたいフォルダーまたはZIP</label>
+        <div class="picker-buttons">
+          <button id="chooseFolder" type="button" data-i18n="folder.choose">フォルダーを選ぶ</button>
+          <button id="chooseZip" class="secondary" type="button" data-i18n="zip.choose">ZIPを選ぶ</button>
+        </div>
+        <input id="rootPath" type="text" aria-describedby="folderHint" placeholder="選んだ場所がここに表示されます（例: C:\work\MyTool）" data-i18n-placeholder="rootPath.placeholder">
+        <div id="folderHint" class="hint" data-i18n="rootPath.hint">選んだ場所を確認してから「チェックする」を押してください。場所を直接入力したり、貼り付けたりすることもできます。</div>
+        <div id="folderStatus" class="hint" role="status"></div>
+      </div>
+      <button id="scanButton" class="primary cta" type="button" data-i18n="buttons.scan">チェックする</button>
+      <ul class="trust">
+        <li data-i18n="trust.local">完全ローカル</li>
+        <li data-i18n="trust.noSend">データ送信なし</li>
+        <li data-i18n="trust.noRun">対象コードの実行なし</li>
+      </ul>
+      <div id="status" class="status"></div>
+      <div id="progressWrap" class="progress-wrap">
+        <div class="progress-top">
+          <span id="progressPhase" data-i18n="progress.idle">待機中</span>
+          <span class="progress-top-right">
+            <button id="cancelScanButton" type="button" class="hidden" data-i18n="buttons.cancelScan">スキャン中止</button>
+            <span id="progressPercent">0%</span>
+          </span>
+        </div>
+        <div class="progress-track">
+          <div id="progressBar" class="progress-bar"></div>
+        </div>
+        <div id="progressDetail" class="progress-detail"></div>
+        <div id="cancelHint" class="hint" data-i18n="cancel.hint">スキャン中は「スキャン中止」ボタンで安全に止められます。万一画面が応答しない場合は、「Invisible Payload Scanner」と表示された黒いウィンドウを閉じても安全です。</div>
+      </div>
+      <details class="advanced-settings"><summary data-i18n="settings.details">詳細設定（通常は変更不要）</summary>
+        <p class="hint" data-i18n="notice.default">通常はこのままスキャンできます。下の詳細設定は、対象ファイルを絞りたい時や誤検知を減らしたい時だけ変更してください。</p>
+        <div class="grid">
         <div class="field span-4">
           <label for="scanMode" data-i18n="scanMode.label">スキャン種別</label>
           <select id="scanMode">
@@ -476,42 +383,29 @@
           <label for="customPattern" data-i18n="customPattern.label">カスタム正規表現</label>
           <textarea id="customPattern" spellcheck="false">([\uFE00-\uFE0F]|\uDB40[\uDD00-\uDDEF]){3,}</textarea>
         </div>
-      </div></details>
       </div>
-      <div class="actions">
-        <button id="scanButton" class="primary" type="button" data-i18n="buttons.scan">スキャン開始</button>
-        <button id="exportButton" type="button" disabled data-i18n="buttons.export">結果をJSON保存</button>
-        <button id="stopButton" type="button" data-i18n="buttons.stop">ツールを終了する</button>
-        <div id="status" class="status"></div>
-      </div>
-      <div class="hint" data-i18n="export.hint">結果JSONは、あとで見返す、詳しい人に相談する、GitHub issueやSecurity Advisoryを確認する時の控えとして使えます。共有や公開の前に、ローカルパス、ユーザー名、プロジェクト名が含まれていないか確認してください。</div>
-      <div class="hint" data-i18n="cancel.hint">スキャン中は「スキャン中止」ボタンで安全に止められます。万一画面が応答しない場合は、「Invisible Payload Scanner」と表示された黒いウィンドウを閉じても安全です。</div>
-      <div id="progressWrap" class="progress-wrap">
-        <div class="progress-top">
-          <span id="progressPhase" data-i18n="progress.idle">待機中</span>
-          <span class="progress-top-right">
-            <button id="cancelScanButton" type="button" class="hidden" data-i18n="buttons.cancelScan">スキャン中止</button>
-            <span id="progressPercent">0%</span>
-          </span>
-        </div>
-        <div class="progress-track">
-          <div id="progressBar" class="progress-bar"></div>
-        </div>
-        <div id="progressDetail" class="progress-detail"></div>
-      </div>
+      </details>
     </section>
 
-    <section id="resultSection" class="hidden">
-      <div id="verdictCard" class="verdict-card hidden"></div>
+    <section id="resultSection" class="card hidden">
+      <h2 class="result-heading" data-i18n="results.heading">検査結果</h2>
+      <div id="verdictCard" class="verdict-card"></div>
       <div id="coverageCard" class="coverage-card" aria-live="polite"></div>
-      <div id="guidanceCard" class="guidance-card"></div>
-      <details id="sharePanel" class="guidance-card">
+      <details id="sharePanel" class="share-panel">
         <summary data-i18n="share.title">AIに相談するための要約をコピー</summary>
         <p data-i18n="share.hint">下の内容を確認してからコピーしてください。AIへの送信はご自身で行います。</p>
         <pre id="sharePreview" style="white-space: pre-wrap; overflow-wrap: anywhere"></pre>
         <button id="copyShare" type="button" disabled data-i18n="share.copy">この要約をコピー</button>
         <span id="shareStatus" role="status"></span>
       </details>
+      <details id="moreDetails" class="more-details">
+        <summary data-i18n="results.more">詳しく見る</summary>
+        <div id="verdictDetails"></div>
+        <div id="guidanceCard" class="guidance-card"></div>
+        <div class="actions">
+          <button id="exportButton" type="button" disabled data-i18n="buttons.export">結果をJSON保存</button>
+        </div>
+        <div class="hint" data-i18n="export.hint">結果JSONは、あとで見返す、詳しい人に相談する、GitHub issueやSecurity Advisoryを確認する時の控えとして使えます。共有や公開の前に、ローカルパス、ユーザー名、プロジェクト名が含まれていないか確認してください。</div>
       <details class="technical-results"><summary data-i18n="results.details">検出一覧を見る</summary>
       <div id="summary" class="summary"></div>
       <div id="limitAlert" class="alert" data-i18n="alerts.limit">結果が多いため、先頭5000件で表示を止めています。対象フォルダまたはフィルタを絞って再実行してください。</div>
@@ -540,7 +434,13 @@
         </table>
       </div>
       </details>
+      </details>
     </section>
+
+    <footer class="card app-footer">
+      <span data-i18n="footer.hint">使い終わったら、ここからツールを終了します。</span>
+      <button id="stopButton" type="button" data-i18n="buttons.stop">ツールを終了する</button>
+    </footer>
   </main>
 
   <script>
@@ -557,7 +457,14 @@
         "release.label": "v0.6.0",
         "settings.details": "詳細設定（通常は変更不要）",
         "results.details": "検出一覧を見る",
-        "subtitle": "不可視Unicode + npm / import時実行 / エディタ自動実行 / Git hook の実行前チェック",
+        "subtitle": "動かす前に、ちょっと確認。",
+        "trust.local": "完全ローカル",
+        "trust.noSend": "データ送信なし",
+        "trust.noRun": "対象コードの実行なし",
+        "results.heading": "検査結果",
+        "results.more": "詳しく見る",
+        "footer.hint": "使い終わったら、ここからツールを終了します。",
+        "drop.unsupported": "ドラッグ＆ドロップには対応していません。ファイルは読み込んでいません。「フォルダーを選ぶ」または「ZIPを選ぶ」を押してください。",
         "rootPath.label": "調べたいフォルダーまたはZIP",
         "folder.choose": "フォルダーを選ぶ",
         "zip.choose": "ZIPを選ぶ",
@@ -582,8 +489,8 @@
         "folder.denied": "選択要求が拒否されました。このスキャナの画面を開き直してください。",
         "folder.failed": "選択に失敗しました。スキャナの起動ウィンドウが開いているか確認してください。",
         "rootPath.missing": "指定した場所にフォルダーまたはZIPがありません。入力欄の場所を確認してください。",
-        "rootPath.placeholder": "例: C:\\path\\to\\project または D:\\work\\repo",
-        "rootPath.hint": "場所を確認してから「スキャン開始」を押してください。パスを直接入力したり、貼り付けたりすることもできます。",
+        "rootPath.placeholder": "選んだ場所がここに表示されます（例: C:\\work\\MyTool）",
+        "rootPath.hint": "選んだ場所を確認してから「チェックする」を押してください。場所を直接入力したり、貼り付けたりすることもできます。",
         "notice.default": "通常はこのままスキャンできます。下の詳細設定は、対象ファイルを絞りたい時や誤検知を減らしたい時だけ変更してください。",
         "scanMode.label": "スキャン種別",
         "scanMode.full": "両方まとめて確認（おすすめ）",
@@ -614,7 +521,7 @@
         "nodeModules.label": "node_modules 全体も詳しく確認する",
         "nodeModules.hint": "通常はオフのままで、package.jsonに加え確定事案に関係する依存だけを限定確認します。オンにすると全体を詳しく確認します。",
         "customPattern.label": "カスタム正規表現",
-        "buttons.scan": "スキャン開始",
+        "buttons.scan": "チェックする",
         "buttons.export": "結果をJSON保存",
         "buttons.stop": "ツールを終了する",
         "buttons.cancelScan": "スキャン中止",
@@ -640,8 +547,6 @@
         "alerts.ruleFallback": "同梱IOCルールを読めなかったため、簡易ルールだけで確認しています。",
         "verdict.detected": "検出あり",
         "verdict.clean": "検出なし",
-        "assurance.line": "このツールはファイルを読むだけで、実行・送信はしません。結果はこのPCの中だけに表示されます。",
-        "verdictCard.details": "詳しい説明と対処方法を見る",
         "verdictCard.red.title": "🔴 このプロジェクトは実行しないでください",
         "verdictCard.red.step1": "① npm install・ビルド・起動をしない",
         "verdictCard.red.step2": "② VS CodeやCursorで開かない（開く場合はRestricted Modeにする）",
@@ -650,7 +555,8 @@
         "verdictCard.yellow.title": "🟡 実行する前に、確認したい点があります",
         "verdictCard.yellow.checkFiles": "① 次のファイルを開いて内容を確認する: {files}",
         "verdictCard.yellow.consult": "② 判断できない場合は、結果をJSON保存して詳しい人かAIに相談する",
-        "verdictCard.yellow.readmeNote": "READMEに、AIに向けた注意の必要な指示（利用者の確認を省いた実行や、認証情報の送信など）があります。AIに導入を頼む前に、検出一覧に出ている行を自分で読んでください。",
+        "verdictCard.yellow.readmeNote": "READMEに、AIに向けた注意の必要な指示（利用者の確認を省いた実行や、認証情報の送信など）があります。AIに導入を頼む前に、上に示した行を自分で読んでください。ほかにも検出があれば、「詳しく見る」の検出一覧に出ています。",
+        "verdictCard.yellow.notProof": "悪意のあるプログラムとは限りません。内容を確認してから進めてください。",
         "verdictCard.yellow.fpNote": "検出はすべて説明文ファイルやスキャナ内部由来で、誤検知の可能性が高いものです。念のため上のファイルだけ確認してください。",
         "verdictCard.green.title": "🟢 危ない入口は見つかりませんでした",
         "verdictCard.green.note": "ただし、完全な安全保証ではありません。未知のマルウェアや外部取得コードまでは検出できません。",
@@ -720,7 +626,14 @@
         "release.label": "v0.6.0",
         "settings.details": "Advanced settings (usually unchanged)",
         "results.details": "Show findings table",
-        "subtitle": "Pre-run check for invisible Unicode, npm import-time payloads, editor auto-run, and Git hooks",
+        "subtitle": "Check before you run it.",
+        "trust.local": "Runs only on this PC",
+        "trust.noSend": "Sends no data",
+        "trust.noRun": "Never runs the checked code",
+        "results.heading": "Result",
+        "results.more": "Show details",
+        "footer.hint": "When you are finished, exit the tool here.",
+        "drop.unsupported": "Drag and drop is not supported, and the dropped item was not read. Select Choose folder or Choose ZIP instead.",
         "rootPath.label": "Folder or ZIP to screen",
         "folder.choose": "Choose folder",
         "zip.choose": "Choose ZIP",
@@ -745,8 +658,8 @@
         "folder.denied": "The selection request was refused. Reopen this scanner's page.",
         "folder.failed": "Selection failed. Check that the scanner's console window is still open.",
         "rootPath.missing": "No folder or ZIP was found at that location. Check the path in the field.",
-        "rootPath.placeholder": "Example: C:\\path\\to\\project or D:\\work\\repo",
-        "rootPath.hint": "Check the location before selecting Start scan. You can also type or paste a folder path.",
+        "rootPath.placeholder": "The chosen location appears here (e.g. C:\\work\\MyTool)",
+        "rootPath.hint": "Check the chosen location, then select Check. You can also type or paste a location.",
         "notice.default": "You can usually scan with the defaults. Change advanced settings only when you need to narrow the target or reduce noise.",
         "scanMode.label": "Scan type",
         "scanMode.full": "Check both together (recommended)",
@@ -777,7 +690,7 @@
         "nodeModules.label": "Scan all of node_modules in detail",
         "nodeModules.hint": "Usually leave this off. It checks package.json plus narrowly targeted dependencies from confirmed incidents; turning it on scans all dependencies in detail.",
         "customPattern.label": "Custom regular expression",
-        "buttons.scan": "Start scan",
+        "buttons.scan": "Check",
         "buttons.export": "Save results as JSON",
         "buttons.stop": "Exit the tool",
         "buttons.cancelScan": "Cancel scan",
@@ -803,8 +716,6 @@
         "alerts.ruleFallback": "Bundled IOC rules could not be loaded, so only minimal fallback rules are active.",
         "verdict.detected": "Findings",
         "verdict.clean": "No findings",
-        "assurance.line": "This tool only reads files. It never executes them or sends data anywhere. Results stay on this PC.",
-        "verdictCard.details": "Show detailed explanation and remediation steps",
         "verdictCard.red.title": "🔴 Do not run this project",
         "verdictCard.red.step1": "① Do not run npm install, builds, or the app",
         "verdictCard.red.step2": "② Do not open it in VS Code or Cursor (use Restricted Mode if you must)",
@@ -813,7 +724,8 @@
         "verdictCard.yellow.title": "🟡 Please check a few things before running",
         "verdictCard.yellow.checkFiles": "① Open and review these files: {files}",
         "verdictCard.yellow.consult": "② If unsure, save the results as JSON and ask a technical person or an AI",
-        "verdictCard.yellow.readmeNote": "The README contains instructions aimed at AI that need attention (such as running things without your confirmation or sending credentials). Read the lines listed in the findings table yourself before asking an AI to install this tool.",
+        "verdictCard.yellow.readmeNote": "The README contains instructions aimed at AI that need attention (such as running things without your confirmation or sending credentials). Read the line shown above yourself before asking an AI to install this tool. Any other findings are in the findings table under Show details.",
+        "verdictCard.yellow.notProof": "This does not necessarily mean the tool is malicious. Review it before you continue.",
         "verdictCard.yellow.fpNote": "All findings come from documentation files or scanner internals and are likely false positives. Review the files above just in case.",
         "verdictCard.green.title": "🟢 No dangerous entry points were found",
         "verdictCard.green.note": "This is not a complete safety guarantee. Unknown malware and externally downloaded code cannot be detected.",
@@ -924,7 +836,7 @@
         scopeDetails: "範囲と内訳を見る", counts: "検査を試したファイル：{a} ／ 予定した検査を終えたファイル：{c}", issueTotal: "未完了の理由：{n}件（同じファイルに複数の理由がある場合があります）",
         nested_zip: "入れ子のZIP（中身は未検査）", excluded_directory: "設定により調べないフォルダー（中の件数は未確認）", reparse_directory: "リンク先を追わないフォルダー（中の件数は未確認）", reparse_file: "リンク先を追わないファイル", unsupported_format: "対象外の形式", binary_content: "テキスト以外の内容", excluded_file: "設定による対象外", filter_mismatch: "選んだファイル形式の対象外", supply_policy: "供給網検査の対象外（依存ファイルの限定検査を含む）", file_size_limit: "大きさの上限で未検査", binary_probe_failed: "形式確認のための読取り失敗", file_read_failed: "ファイルを読めなかった", directory_read_failed: "フォルダーを読めなかった（中の件数は不明）", parse_failed: "設定ファイルの構造を読み取れなかった", rule_evaluation_failed: "検査処理の失敗", regex_timeout: "検査に時間がかかりすぎた", result_limit: "検出上限による打切り", postprocess_failed: "検出結果のまとめ処理が未完了",
         scopeHelp: "内訳の場所と設定を確認してください。アクセス権が分からない場合は管理担当者に相談してください。管理者として起動したり、除外をすべて解除したりする必要はありません。",
-        noResult: "検査結果を確定できません", zeroPartial: "確認できた範囲での検出は0件です", zeroComplete: "調べた範囲では、検出条件に当たるものは見つかりませんでした", riskLabel: "見つかったもの", findings: "検出：{n}件", interrupted: "最後まで確認できませんでした。今回の結果は保存できません。",
+        noResult: "検査結果を確定できません", zeroPartial: "確認できた範囲での検出は0件です", zeroComplete: "調べた範囲では、検出条件に当たるものは見つかりませんでした", riskLabel: "見つかったもの", findings: "検出：{n}件", moreFindings: "（ほか {n} 件）", whereLine: "{file} の{line}行目：", whereFile: "{file}：", interrupted: "最後まで確認できませんでした。今回の結果は保存できません。",
         next: "次にすること（任意）", intro: "ダウンロードしただけ、このツールで調べただけなら実行には当たりません。回答しなくても結果を保存できます。実行したという回答だけで感染が確定するわけではありません。",
         question: "この結果に関係する操作を、すでにしましたか？", unanswered: "未回答（回答を取り消す）", not_run: "まだ実行していない", ran: "実行した", unsure: "分からない",
         install: "この設定でのインストール処理", manual_script: "この名前のコマンド・タスク", editor_open: "フォルダーを開いたときの自動処理", git_hook: "Git操作に伴う自動処理", agent_action: "AIによるコマンド・自動処理の実行", ci: "GitHub上などでの自動処理（CI）", package_or_code: "検出されたパッケージ・コードの使用",
@@ -948,7 +860,7 @@
         scope: "Scope checked", complete: "Processing finished for the selected checks", partial: "Some parts could not be checked", not_assessed: "No eligible files were checked", unknown: "Check completion could not be established",
         limited: "Results cover the selected checks and settings only. They do not prove the absence of infection or whole-PC safety. Images, executables and nested archive contents are outside these checks.", scopeDetails: "Show scope and counts", counts: "Files attempted: {a} / Files with all planned checks completed: {c}", issueTotal: "Incomplete-check reasons: {n} (a file may have more than one reason)",
         nested_zip: "Nested ZIP (contents not scanned)", excluded_directory: "Excluded folders (contents not counted)", reparse_directory: "Linked folders not followed (contents not counted)", reparse_file: "Linked files not followed", unsupported_format: "Unsupported formats", binary_content: "Non-text content", excluded_file: "Excluded by settings", filter_mismatch: "Outside selected file filters", supply_policy: "Outside supply-chain policy (including targeted dependency checks)", file_size_limit: "Size limit", binary_probe_failed: "Could not read file type sample", file_read_failed: "Could not read file", directory_read_failed: "Could not read folder (contents unknown)", parse_failed: "Could not parse configuration", rule_evaluation_failed: "Check failed", regex_timeout: "Check timed out", result_limit: "Finding limit reached", postprocess_failed: "Result triage incomplete",
-        scopeHelp: "Check the listed locations and settings. Ask your administrator if permissions are unclear. You do not need to run as administrator or remove every exclusion.", noResult: "No conclusive check result", zeroPartial: "No findings in the parts successfully checked", zeroComplete: "No configured detection conditions matched in the checked scope", riskLabel: "Findings", findings: "Findings: {n}", interrupted: "The check did not finish. No result from this attempt can be saved.",
+        scopeHelp: "Check the listed locations and settings. Ask your administrator if permissions are unclear. You do not need to run as administrator or remove every exclusion.", noResult: "No conclusive check result", zeroPartial: "No findings in the parts successfully checked", zeroComplete: "No configured detection conditions matched in the checked scope", riskLabel: "Findings", findings: "Findings: {n}", moreFindings: " (and {n} more)", whereLine: "{file}, line {line}: ", whereFile: "{file}: ", interrupted: "The check did not finish. No result from this attempt can be saved.",
         next: "What to do next (optional)", intro: "Downloading or scanning is not execution. You can save results without answering. Reporting execution does not establish an infection.", question: "Have you already performed this operation?", unanswered: "Unanswered (clear answer)", not_run: "Not run", ran: "Run", unsure: "Not sure",
         install: "Installation using this script", manual_script: "This named command or task", editor_open: "Automatic processing when opening the folder", git_hook: "Automatic processing triggered by Git", agent_action: "Commands or automation executed by the AI", ci: "Automation on GitHub or another runner (CI)", package_or_code: "Use of the detected package or code", contextHelp: "Choose Not sure if you do not know whether this particular process ran. Reading a file is not the same as executing its instructions.", packageHelp: "Some payloads run during installation, others at launch or import. This finding does not establish the execution path. Confirm what happened with support.",
         where: "Where did this operation run?", placeUnknown: "Unknown / unanswered", thisPc: "This PC", elsewhere: "Another PC or server", credentials: "Have you or your administrator confirmed that work or development credentials were present in that environment? Do not enter their values.", credUnknown: "Not checked / unsure", credYes: "Confirmed by me or my administrator", credNo: "None in the scope checked",
@@ -978,11 +890,14 @@
       if (c.status === "complete" && (c.issueTotal || n.failedFiles || n.notAttemptedFiles || !c.enumerationComplete || n.completedFiles === 0)) return "unknown";
       return c.status;
     }
+    function scopeLine(status) {
+      return ux("scope") + (currentLang === "en" ? ": " : "：") + ux(status);
+    }
     function renderCoverage(data) {
       const host = $("coverageCard"); host.textContent = "";
       const status = coverageStatus(data);
       host.className = "coverage-card " + status;
-      element("strong", ux("scope") + "：" + ux(status), host);
+      element("strong", scopeLine(status), host);
       element("p", ux("limited"), host);
       if (status === "unknown") return;
       if (status === "partial") element("p", ux("scopeHelp"), host);
@@ -1188,6 +1103,13 @@
     $("rootPath").addEventListener("input", () => showFolderStatus(""));
     $("chooseFolder").addEventListener("click", () => chooseTarget(false));
     $("chooseZip").addEventListener("click", () => chooseTarget(true));
+    // Dropped files are never read: scanning needs a local path, which browsers do not expose.
+    for (const name of ["dragover", "drop"]) {
+      document.addEventListener(name, (event) => {
+        event.preventDefault();
+        if (name === "drop") showFolderStatus("drop.unsupported");
+      });
+    }
     async function chooseTarget(zip) {
       const picker = $(zip ? "chooseZip" : "chooseFolder");
       const field = $("rootPath");
@@ -1271,7 +1193,7 @@
         renderResult(data);
         $("exportButton").disabled = false;
         showProgress({ phase: "done", percent: 100, currentPath: "", scannedFiles: data.scannedFiles, candidateFiles: data.candidateFiles, matchCount: data.matchCount });
-        setStatus(() => ux("scope") + (currentLang === "en" ? ": " : "：") + ux(coverageStatus(data)));
+        setStatus(() => scopeLine(coverageStatus(data)));
       } catch (error) {
         lastResult = null;
         setShareResult(null);
@@ -1534,6 +1456,7 @@
         return {
           level: "neutral",
           title: currentLang === "en" ? "Dependency development settings found (for reference)" : "依存ライブラリの開発用設定が見つかりました（参考情報）",
+          summary: findingSummary(rows, rows.length),
           steps: [currentLang === "en" ? "These findings alone do not call for stopping use. Review the details before deliberately running these dependency scripts." : "この検出だけを理由に利用を止める必要はありません。依存ライブラリのこれらの処理を自分で動かす場合は、詳細を確認してください。"],
           note: ux("limited")
         };
@@ -1547,6 +1470,7 @@
         return {
           level: "red",
           title: t("verdictCard.red.title"),
+          summary: findingSummary(redRows, rows.length),
           steps: [t("verdictCard.red.step1"), t("verdictCard.red.step2"), t("verdictCard.red.step3")],
           note: allEditorExtension ? t("verdictCard.red.extNote") : ""
         };
@@ -1569,10 +1493,27 @@
       return {
         level: "yellow",
         title: t("verdictCard.yellow.title"),
+        summary: findingSummary(fileSourceRows, rows.length),
         steps,
         note: rows.some(isReadmeInstruction) ? t("verdictCard.yellow.readmeNote")
-          : allFalsePositiveLeaning ? t("verdictCard.yellow.fpNote") : ""
+          : allFalsePositiveLeaning ? t("verdictCard.yellow.fpNote") : t("verdictCard.yellow.notProof")
       };
+    }
+
+    // One plain sentence for the result card, built only from scanner-authored reasons.
+    function findingSummary(primaryRows, total) {
+      const top = [...primaryRows].sort((a, b) => getSeverityRank(a.severity) - getSeverityRank(b.severity))[0];
+      const more = total > 1 ? ux("moreFindings", { n: total - 1 }) : "";
+      return findingLocation(top) + shareReason(top, currentLang === "en") + more;
+    }
+
+    // Local display only: the file name (not the full path) and line of a finding.
+    function findingLocation(row) {
+      if (typeof row.path !== "string" || row.path === "") return "";
+      const file = row.path.split(/[\\/]/).pop();
+      return Number.isInteger(row.line) && row.line > 0
+        ? ux("whereLine", { file, line: row.line })
+        : ux("whereFile", { file });
     }
 
     function renderVerdictCard(data) {
@@ -1580,39 +1521,19 @@
       const verdict = getVerdict(data);
       card.textContent = "";
       card.className = `verdict-card ${verdict.level}`;
-
-      const title = document.createElement("p");
-      title.className = "verdict-title";
-      title.textContent = verdict.title;
-      card.appendChild(title);
-
+      element("p", verdict.title, card).className = "verdict-title";
+      if (verdict.summary) element("p", verdict.summary, card).className = "verdict-summary";
+      if (verdict.note) element("p", verdict.note, card).className = "verdict-note";
+      const steps = verdict.level === "red" ? card : $("verdictDetails");
+      // Red steps tell the user to save JSON; keep that button visible.
+      $("moreDetails").open = verdict.level === "red";
+      $("verdictDetails").textContent = "";
       if (verdict.steps.length > 0) {
-        const list = document.createElement("ul");
+        const list = element("ul", undefined, steps);
         list.className = "verdict-steps";
-        for (const step of verdict.steps) {
-          const item = document.createElement("li");
-          item.textContent = step;
-          list.appendChild(item);
-        }
-        card.appendChild(list);
+        for (const step of verdict.steps) element("li", step, list);
       }
-
-      if (verdict.note) {
-        const note = document.createElement("div");
-        note.className = "verdict-note";
-        note.textContent = verdict.note;
-        card.appendChild(note);
-      }
-
-      const details = document.createElement("details");
-      const summaryEl = document.createElement("summary");
-      summaryEl.textContent = t("verdictCard.details");
-      const detailsText = document.createElement("div");
-      detailsText.className = "verdict-details-text";
-      detailsText.textContent = getResultGuide(data);
-      details.appendChild(summaryEl);
-      details.appendChild(detailsText);
-      card.appendChild(details);
+      element("div", getResultGuide(data), $("verdictDetails")).className = "verdict-details-text";
     }
 
     function getResultGuide(data) {
@@ -1719,6 +1640,7 @@
 
     function showProgress(event) {
       lastProgressEvent = event;
+      $("cancelHint").hidden = event.phase === "done";
       $("progressWrap").style.display = "block";
       const phaseText = event.phase === "enumerate" ? t("progress.enumerate")
         : event.phase === "scan" ? t("progress.scan")

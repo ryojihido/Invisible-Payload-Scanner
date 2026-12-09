@@ -12,13 +12,13 @@
 
    Double-click **`Start-InvisiblePayloadScanner.cmd`**. The scanner opens in your browser. Leave the accompanying console window (titled "Invisible Payload Scanner") open while you use it. If you can't see the ending of the file name, turn on **File name extensions** in File Explorer to identify the `.cmd` file.
 
-3. **Choose the tool you want to check, confirm its location and select Start scan.**
+3. **Choose the tool you want to check, confirm its location and select Check.**
 
    **In the development version**, select **Choose ZIP** in the browser and open `MyTool.zip` in the Windows dialog. If you already have the tool as a folder, select **Choose folder**.
 
-   Check that **Folder or ZIP to screen** shows MyTool's location, then select **Start scan**. You can also paste the path or choose again. Cancelling keeps your previous entry.
+   Check that **Folder or ZIP to screen** shows MyTool's location, then select **Check**. You can also paste the path or choose again. Cancelling keeps your previous entry.
 
-   **In the published v0.6.0 linked above**, first right-click MyTool's ZIP and choose **Extract All**. In File Explorer, open the folder containing MyTool's files. Copy the location from the address bar, paste it into **Folder to screen**, and select **Start scan**.
+   **In the published v0.6.0 linked above**, first right-click MyTool's ZIP and choose **Extract All**. In File Explorer, open the folder containing MyTool's files. Copy the location from the address bar, paste it into **Folder to screen**, and select **Start scan** (the button name in the published version).
 
 <details>
 <summary>Which ZIPs can the development version scan?</summary>
@@ -38,9 +38,9 @@ Choose **EN** in the upper-right corner for English labels.
 
 ## After the scan
 
-Start with the colored verdict at the top of the results and **Show findings table** to see what needs a closer look before running the tool. Then read **Scope checked**. If it says “Some parts could not be checked,” unreadable files or scan limits left gaps, even if there are zero findings. Zero findings means that no detection conditions matched in the parts the scanner checked.
+Start with the colored verdict on the result card and the sentence below it to see what needs a closer look before running the tool. The locations are in **Show findings table** under **Show details**. Then read **Scope checked**. If it says “Some parts could not be checked,” unreadable files or scan limits left gaps, even if there are zero findings. Zero findings means that no detection conditions matched in the parts the scanner checked.
 
-If you're unsure whether to proceed, pause the installation and open **What to do next (optional)**. Select **Save results as JSON** to keep a record. Check the report for folder paths and usernames before sharing it. When you are finished, select **Exit the tool**.
+If you're unsure whether to proceed, pause the installation and open **What to do next (optional)** under **Show details**. Select **Save results as JSON**, also under Show details, to keep a record. Check the report for folder paths and usernames before sharing it. When you are finished, select **Exit the tool**.
 
 <details>
 <summary>More on saving results, getting help and cancelling a scan</summary>
