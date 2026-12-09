@@ -111,6 +111,9 @@
       gap: 6px;
     }
     .span-12 { grid-column: span 12; }
+    .folder-input { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .folder-input input { flex: 1 1 240px; min-width: 0; }
+    #folderStatus:empty { display: none; }
     .span-6 { grid-column: span 6; }
     .span-4 { grid-column: span 4; }
     .span-3 { grid-column: span 3; }
@@ -374,6 +377,16 @@
       .summary { grid-template-columns: 1fr 1fr; }
       table { font-size: 13px; }
     }
+    .coverage-card, .guidance-card { border: 1px solid #64748b; border-radius: 10px; padding: 16px; margin: 16px 0; }
+    .coverage-card.partial { border-left: 5px solid #f59e0b; }
+    .coverage-card p, .guidance-card p, .guidance-card li { line-height: 1.65; }
+    .guidance-card details { margin: 12px 0; }
+    .guidance-card select { display: block; width: 100%; margin: 8px 0 16px; }
+    .guidance-card summary, .coverage-card li, .guidance-card li { overflow-wrap: anywhere; }
+    .guidance-card li { margin-bottom: 12px; }
+    .technical-results { margin-top: 20px; }
+    summary { cursor: pointer; }
+    .verdict-card.neutral { border-color: #64748b; background: #f1f5f9; }
   </style>
 </head>
 <body>
@@ -383,7 +396,7 @@
         <h1>Invisible Payload Scanner</h1>
         <div class="subtitle" data-i18n="subtitle">不可視Unicode + npm / import時実行 / エディタ自動実行 / Git hook の実行前チェック</div>
       </div>
-      <span class="release-badge">v0.5.0 Evidence-First Supply Chain Scan</span>
+      <span class="release-badge" data-i18n="release.label">v0.6.0</span>
       <div class="language-switch" aria-label="Language">
         <button id="langJa" type="button" data-lang="ja">JA</button>
         <button id="langEn" type="button" data-lang="en">EN</button>
@@ -395,17 +408,21 @@
       <div class="assurance" data-i18n="assurance.line">このツールはファイルを読むだけで、実行・送信はしません。結果はこのPCの中だけに表示されます。</div>
       <div class="grid">
         <div class="field span-12">
-          <label for="rootPath" data-i18n="rootPath.label">スクリーニング対象フォルダ</label>
-          <div class="hint" data-i18n="rootPath.hint1">自動読み込みはしません。検知したいフォルダパスをここに入力してください。</div>
-          <input id="rootPath" type="text" placeholder="例: C:\path\to\project または D:\work\repo" data-i18n-placeholder="rootPath.placeholder">
-          <div class="hint" data-i18n="rootPath.hint2">エクスプローラーで対象フォルダを開き、アドレスバーのパスをコピーして貼り付けてください。引用符つきでも使えます。</div>
-          <div class="hint" data-i18n="rootPath.hint3">このツールは指定フォルダ配下のファイルを読み取り検索します。検索対象ファイルは実行しません。</div>
+          <label for="rootPath" data-i18n="rootPath.label">調べたいフォルダーまたはZIP</label>
+          <div class="folder-input">
+            <button id="chooseFolder" type="button" data-i18n="folder.choose">フォルダーを選ぶ</button>
+            <button id="chooseZip" type="button" data-i18n="zip.choose">ZIPを選ぶ</button>
+            <input id="rootPath" type="text" aria-describedby="folderHint" placeholder="例: C:\path\to\project または D:\work\repo" data-i18n-placeholder="rootPath.placeholder">
+          </div>
+          <div id="folderHint" class="hint" data-i18n="rootPath.hint">場所を確認してから「スキャン開始」を押してください。パスを直接入力したり、貼り付けたりすることもできます。</div>
+          <div id="folderStatus" class="hint" role="status"></div>
         </div>
         <div class="span-12 notice" data-i18n="notice.default">通常はこのままスキャンできます。下の詳細設定は、対象ファイルを絞りたい時や誤検知を減らしたい時だけ変更してください。</div>
+        <details class="span-12 advanced-settings"><summary data-i18n="settings.details">詳細設定（通常は変更不要）</summary><div class="grid">
         <div class="field span-4">
           <label for="scanMode" data-i18n="scanMode.label">スキャン種別</label>
           <select id="scanMode">
-            <option value="full-safety-pre-scan" data-i18n="scanMode.full">両方まとめて確認（v0.5おすすめ）</option>
+            <option value="full-safety-pre-scan" data-i18n="scanMode.full">両方まとめて確認（おすすめ）</option>
             <option value="invisible-unicode" data-i18n="scanMode.invisible">不可視Unicodeだけ確認</option>
             <option value="supply-chain-ioc" data-i18n="scanMode.supply">npm / エディタ / AIエージェント設定だけ確認</option>
           </select>
@@ -413,7 +430,7 @@
         </div>
         <div class="field span-4">
           <label for="filter" data-i18n="filter.label">ファイル名フィルタ</label>
-          <input id="filter" type="text" value="*.js;*.ts;*.mjs;*.cjs;*.jsx;*.tsx;*.json;*.ps1;*.cmd;*.bat;*.py;*.go;*.rs;*.java;*.cs;*.php;*.rb;*.sh;*.yml;*.yaml;*.toml;*.md">
+          <input id="filter" type="text" value="*.js;*.ts;*.mjs;*.cjs;*.jsx;*.tsx;*.json;*.ps1;*.cmd;*.bat;*.py;*.go;*.rs;*.java;*.cs;*.php;*.rb;*.sh;*.yml;*.yaml;*.toml;*.md;*.markdown">
           <div class="hint" data-i18n="filter.hint">`;` 区切りで複数指定できます。全件なら `*`。</div>
         </div>
         <div class="field span-4">
@@ -431,7 +448,7 @@
         <div class="field span-4">
           <label for="minRun" data-i18n="minRun.label">連続検出しきい値</label>
           <input id="minRun" type="number" min="1" max="1000" value="8">
-          <div class="hint" data-i18n="minRun.hint">一次スクリーニングは8以上、広いPC全体スキャンなら16以上推奨です。</div>
+          <div class="hint" data-i18n="minRun.hint">通常は8のままで使えます。値を大きくすると短い並びを検出しなくなるため、結果を確認してから変更してください。</div>
         </div>
         <div class="field span-6">
           <label for="excludeDirs" data-i18n="excludeDirs.label">除外ディレクトリ名</label>
@@ -440,8 +457,8 @@
         </div>
         <div class="field span-3">
           <label for="excludeFiles" data-i18n="excludeFiles.label">除外ファイル名</label>
-          <input id="excludeFiles" type="text" value="README.md;*.md">
-          <div class="hint" data-i18n="excludeFiles.hint">説明文ファイル由来の絵文字誤検知を減らします。</div>
+          <input id="excludeFiles" type="text" value="">
+          <div class="hint" data-i18n="excludeFiles.hint">空欄ならファイル名による除外はありません。Markdownも不可視文字検査に含みます。</div>
         </div>
         <div class="field span-3">
           <label for="maxFileSizeMb" data-i18n="maxFileSize.label">最大ファイルサイズMB</label>
@@ -459,6 +476,7 @@
           <label for="customPattern" data-i18n="customPattern.label">カスタム正規表現</label>
           <textarea id="customPattern" spellcheck="false">([\uFE00-\uFE0F]|\uDB40[\uDD00-\uDDEF]){3,}</textarea>
         </div>
+      </div></details>
       </div>
       <div class="actions">
         <button id="scanButton" class="primary" type="button" data-i18n="buttons.scan">スキャン開始</button>
@@ -467,7 +485,7 @@
         <div id="status" class="status"></div>
       </div>
       <div class="hint" data-i18n="export.hint">結果JSONは、あとで見返す、詳しい人に相談する、GitHub issueやSecurity Advisoryを確認する時の控えとして使えます。共有や公開の前に、ローカルパス、ユーザー名、プロジェクト名が含まれていないか確認してください。</div>
-      <div class="hint" data-i18n="cancel.hint">スキャン中は「スキャン中止」ボタンで安全に止められます。万一画面が応答しない場合は、PowerShellウィンドウを閉じても安全です。</div>
+      <div class="hint" data-i18n="cancel.hint">スキャン中は「スキャン中止」ボタンで安全に止められます。万一画面が応答しない場合は、「Invisible Payload Scanner」と表示された黒いウィンドウを閉じても安全です。</div>
       <div id="progressWrap" class="progress-wrap">
         <div class="progress-top">
           <span id="progressPhase" data-i18n="progress.idle">待機中</span>
@@ -485,6 +503,16 @@
 
     <section id="resultSection" class="hidden">
       <div id="verdictCard" class="verdict-card hidden"></div>
+      <div id="coverageCard" class="coverage-card" aria-live="polite"></div>
+      <div id="guidanceCard" class="guidance-card"></div>
+      <details id="sharePanel" class="guidance-card">
+        <summary data-i18n="share.title">AIに相談するための要約をコピー</summary>
+        <p data-i18n="share.hint">下の内容を確認してからコピーしてください。AIへの送信はご自身で行います。</p>
+        <pre id="sharePreview" style="white-space: pre-wrap; overflow-wrap: anywhere"></pre>
+        <button id="copyShare" type="button" disabled data-i18n="share.copy">この要約をコピー</button>
+        <span id="shareStatus" role="status"></span>
+      </details>
+      <details class="technical-results"><summary data-i18n="results.details">検出一覧を見る</summary>
       <div id="summary" class="summary"></div>
       <div id="limitAlert" class="alert" data-i18n="alerts.limit">結果が多いため、先頭5000件で表示を止めています。対象フォルダまたはフィルタを絞って再実行してください。</div>
       <div id="errorAlert" class="alert"></div>
@@ -511,6 +539,7 @@
           <tbody id="resultsBody"></tbody>
         </table>
       </div>
+      </details>
     </section>
   </main>
 
@@ -520,18 +549,44 @@
     let lastResult = null;
     let currentLang = "ja";
     let scanAbortController = null;
+    let lastProgressEvent = null;
+    let renderStatusText = null;
 
     const I18N = {
       ja: {
+        "release.label": "v0.6.0",
+        "settings.details": "詳細設定（通常は変更不要）",
+        "results.details": "検出一覧を見る",
         "subtitle": "不可視Unicode + npm / import時実行 / エディタ自動実行 / Git hook の実行前チェック",
-        "rootPath.label": "スクリーニング対象フォルダ",
-        "rootPath.hint1": "自動読み込みはしません。検知したいフォルダパスをここに入力してください。",
+        "rootPath.label": "調べたいフォルダーまたはZIP",
+        "folder.choose": "フォルダーを選ぶ",
+        "zip.choose": "ZIPを選ぶ",
+        "zip.wait": "Windowsの選択画面で、調べたいツールのZIPを選んでください。見当たらないときは、タスクバーの「Invisible Payload Scanner」をクリックしてください。",
+        "zip_invalid": "ZIPが破損しているか、内容を読み取れませんでした。",
+        "zip_format": "このZIP形式には対応していません。通常の単一ZIP（無圧縮・Deflate）が対象です。",
+        "zip_encrypted": "暗号化されたZIPは検査できません。",
+        "zip_link": "リンクまたは特殊な項目が含まれるため、ZIPの検査を中止しました。",
+        "zip_path": "安全に区別できない項目名が含まれるため、ZIPの検査を中止しました。",
+        "zip_limit": "ZIPの検査上限を超えました。ZIPは64 MiB、展開後合計128 MiB、項目は1万件までです。",
+        "share.title": "AIに相談するための要約をコピー",
+        "share.hint": "下の内容を確認してからコピーしてください。AIへの送信はご自身で行います。",
+        "share.copy": "この要約をコピー",
+        "share.done": "コピーしました。",
+        "share.failed": "コピーできませんでした。ブラウザのクリップボード権限を確認してください。",
+        "share.nextComplete": "次に、入手元と導入時に求められる権限を確認してください。",
+        "share.nextPartial": "次に、「調べられた範囲」の内訳を開き、確認できなかった箇所を調べてください。",
+        "folder.wait": "Windowsの選択画面でフォルダーを選んでください。見当たらないときは、タスクバーの「Invisible Payload Scanner」をクリックしてください。",
+        "folder.cancel": "選択をキャンセルしました。",
+        "folder.chosen": "選んだ場所が入力欄に入りました。確認してからスキャンを開始してください。",
+        "folder.desktop": "Windowsのデスクトップでスキャナの起動用CMDを開いてください。",
+        "folder.denied": "選択要求が拒否されました。このスキャナの画面を開き直してください。",
+        "folder.failed": "選択に失敗しました。スキャナの起動ウィンドウが開いているか確認してください。",
+        "rootPath.missing": "指定した場所にフォルダーまたはZIPがありません。入力欄の場所を確認してください。",
         "rootPath.placeholder": "例: C:\\path\\to\\project または D:\\work\\repo",
-        "rootPath.hint2": "エクスプローラーで対象フォルダを開き、アドレスバーのパスをコピーして貼り付けてください。引用符つきでも使えます。",
-        "rootPath.hint3": "このツールは指定フォルダ配下のファイルを読み取り検索します。検索対象ファイルは実行しません。",
+        "rootPath.hint": "場所を確認してから「スキャン開始」を押してください。パスを直接入力したり、貼り付けたりすることもできます。",
         "notice.default": "通常はこのままスキャンできます。下の詳細設定は、対象ファイルを絞りたい時や誤検知を減らしたい時だけ変更してください。",
         "scanMode.label": "スキャン種別",
-        "scanMode.full": "両方まとめて確認（v0.5おすすめ）",
+        "scanMode.full": "両方まとめて確認（おすすめ）",
         "scanMode.invisible": "不可視Unicodeだけ確認",
         "scanMode.supply": "npm / エディタ / AIエージェント設定だけ確認",
         "scanMode.hint": "Safety Pre-Scanは、不可視Unicodeに加えて確定IoC、import時実行、folderOpen、install script、Git hookも確認します。",
@@ -546,11 +601,14 @@
         "rule.custom": "カスタム正規表現",
         "rule.hint": "既定は不可視ペイロード本体の検出です。デコーダ兆候や別種の不可視文字は必要に応じて選びます。",
         "minRun.label": "連続検出しきい値",
-        "minRun.hint": "一次スクリーニングは8以上、広いPC全体スキャンなら16以上推奨です。",
+        "minRun.hint": "通常は8のままで使えます。値を大きくすると短い並びを検出しなくなるため、結果を確認してから変更してください。",
         "excludeDirs.label": "除外ディレクトリ名",
         "excludeDirs.hint": "`;` 区切り。速度優先なら `node_modules;dist;build` などを追加。",
         "excludeFiles.label": "除外ファイル名",
-        "excludeFiles.hint": "説明文ファイル由来の絵文字誤検知を減らします。",
+        "excludeFiles.hint": "空欄ならファイル名による除外はありません。Markdownも不可視文字検査に含みます。",
+        "readme.category": "READMEのAI向け指示",
+        "readme.skip-approval": "利用者の確認を省いて、AIに実行や導入を求める記述があります。",
+        "readme.credential-transfer": "AIに認証情報の送信を求める記述があります。",
         "maxFileSize.label": "最大ファイルサイズMB",
         "maxFileSize.hint": "公開版では安全のため100MB以下に制限しています。",
         "nodeModules.label": "node_modules 全体も詳しく確認する",
@@ -561,7 +619,7 @@
         "buttons.stop": "ツールを終了する",
         "buttons.cancelScan": "スキャン中止",
         "export.hint": "結果JSONは、あとで見返す、詳しい人に相談する、GitHub issueやSecurity Advisoryを確認する時の控えとして使えます。共有や公開の前に、ローカルパス、ユーザー名、プロジェクト名が含まれていないか確認してください。",
-        "cancel.hint": "スキャン中は「スキャン中止」ボタンで安全に止められます。万一画面が応答しない場合は、PowerShellウィンドウを閉じても安全です。",
+        "cancel.hint": "スキャン中は「スキャン中止」ボタンで安全に止められます。万一画面が応答しない場合は、「Invisible Payload Scanner」と表示された黒いウィンドウを閉じても安全です。",
         "status.scanCancelled": "スキャンを中止しました。設定を変えて再実行できます。",
         "progress.idle": "待機中",
         "alerts.limit": "結果が多いため、先頭5000件で表示を止めています。対象フォルダまたはフィルタを絞って再実行してください。",
@@ -571,13 +629,13 @@
         "table.category": "カテゴリ",
         "table.match": "検出語",
         "table.detail": "説明",
-        "status.needRoot": "対象フォルダを入力してください。",
+        "status.needRoot": "調べるフォルダーまたはZIPの場所を入力してください。",
         "status.scanning": "スキャン中です。大きなフォルダでは少し時間がかかります。",
         "status.hasFindings": "検出があります。詳細を確認してください。",
         "status.noFindings": "検出はありませんでした。",
         "status.errorPrefix": "エラー: ",
         "status.serverStopped": "ローカルサーバを停止しました。このタブは閉じて大丈夫です。",
-        "status.stopFailed": "停止要求を送信できませんでした。PowerShellウィンドウを閉じてください。",
+        "status.stopFailed": "停止要求を送信できませんでした。「Invisible Payload Scanner」と表示された黒いウィンドウを閉じてください。",
         "alerts.readErrors": "読み取りエラー {count} 件。一部の保護フォルダまたは壊れたファイルはスキップされています。",
         "alerts.ruleFallback": "同梱IOCルールを読めなかったため、簡易ルールだけで確認しています。",
         "verdict.detected": "検出あり",
@@ -592,6 +650,7 @@
         "verdictCard.yellow.title": "🟡 実行する前に、確認したい点があります",
         "verdictCard.yellow.checkFiles": "① 次のファイルを開いて内容を確認する: {files}",
         "verdictCard.yellow.consult": "② 判断できない場合は、結果をJSON保存して詳しい人かAIに相談する",
+        "verdictCard.yellow.readmeNote": "READMEに、AIに向けた注意の必要な指示（利用者の確認を省いた実行や、認証情報の送信など）があります。AIに導入を頼む前に、検出一覧に出ている行を自分で読んでください。",
         "verdictCard.yellow.fpNote": "検出はすべて説明文ファイルやスキャナ内部由来で、誤検知の可能性が高いものです。念のため上のファイルだけ確認してください。",
         "verdictCard.green.title": "🟢 危ない入口は見つかりませんでした",
         "verdictCard.green.note": "ただし、完全な安全保証ではありません。未知のマルウェアや外部取得コードまでは検出できません。",
@@ -613,6 +672,7 @@
         "context.editorExtension": "文脈: エディタ/AIツールの拡張機能フォルダ内です。正規の拡張機能が持つ開発用scriptの可能性があります。未知のGitHubプロジェクト直下の検出とは分けて確認してください。",
         "context.nodeModules": "文脈: node_modules内です。展開済み依存パッケージとして確認してください。",
         "context.documentation": "文脈: README/docsなど説明文寄りです。実行経路に乗るか確認してください。",
+        "context.readmeInstruction": "文脈: READMEにあるAI向けの指示です。READMEは実行されるファイルではありませんが、AIがこのREADMEを読むと、この指示に従うおそれがあります。",
         "context.scannerRuleFile": "文脈: このスキャナの同梱ルールファイル内です。IoC文字列が含まれるのは通常です。",
         "context.scannerSource": "文脈: このスキャナ本体のソース内です。検知用IoCや自己診断用文字列が含まれることがあります。",
         "context.scannerSelftest": "文脈: このスキャナのセルフテスト用フォルダ内です。検知確認用の危険サンプルです。",
@@ -636,9 +696,11 @@
         "guide.allowlisted": " safe-patternsに一致して参考扱いになったinstall scriptも、未知のリポジトリでは念のため内容を見てください。",
         "guide.scannerInternal": " このスキャナ自身のルールファイル、ソース、セルフテスト内の検出は、検知用文字列が含まれるため参考扱いです。未知のプロジェクト直下の検出とは分けて見てください。",
         "guide.agentInstruction": " AIエージェント向け指示ファイルは実行ファイルではありませんが、エージェントに自動作業させる前の確認対象です。",
+        "guide.readmeOnly": "READMEに、AIに向けた注意の必要な指示があります。READMEは実行されるファイルではありませんが、AIにこのREADMEを読ませたり導入を任せたりすると、AIがその指示に従うおそれがあります。AIに渡す前に該当する行を読み、その指示どおりに進めてよいか自分で判断してください。迷う場合は、AIに導入を任せずに保留してください。",
+        "guide.readmeInstruction": " READMEのAI向け指示は、AIに導入を任せる前に該当する行を自分で読んでください。",
         "guide.nestedWorkflow": " ネストしたGitHub Actions workflowの検出は、上流SDKや依存部品に同梱されたCI設定の可能性があります。ローカル実行の停止理由とは分け、CIを動かす時の確認材料として扱ってください。",
         "guide.signalSummary": " 表示上の重要度は対応優先度です。元の検出シグナルは Critical {critical} 件、High {high} 件です。",
-        "guide.critical": "危険レベルがあります。このプロジェクトは実行しないでください。簡易対策: 1. npm install / ビルドを止める 2. VS CodeやCursorはRestricted Modeで開くか、まだ開かない 3. AIエージェントに自動修正させない 4. 入手元と公式アドバイザリを確認 5. 既に実行済みならGitHub/npm/APIキー/SSH鍵などのローテーションを検討してください。Node.jsプロジェクトでは、追加防御としてpnpmのminimumReleaseAge、blockExoticSubdeps、allowBuildsも検討できます。",
+        "guide.critical": "危険レベルがあります。このプロジェクトは実行しないでください。簡易対策: 1. npm install / ビルドを止める 2. VS CodeやCursorはRestricted Modeで開くか、まだ開かない 3. AIエージェントに自動修正させない 4. 入手元と公式アドバイザリを確認 5. すでに実行した場合は「次にすること」で操作と場所を確認し、必要な対応を相談してください。",
         "guide.high": "高リスクがあります。簡易対策: 該当ファイルを開いて内容を確認し、意味が分からないコマンドやinstall scriptがある場合は実行しないでください。VS CodeやCursorはRestricted Mode、AIエージェントは自動実行なしで扱うのが安全です。Node.jsプロジェクトでは、pnpmのminimumReleaseAgeやinstall scriptの許可制も追加防御になります。",
         "guide.medium": "要注意があります。簡易対策: パッケージ名、バージョン、lockfile、tasks.json、package.json scriptsの該当箇所を確認してください。名前だけでは悪性と断定できません。不明な場合は依存関係を更新・インストールせず、一旦保留してください。",
         "guide.low": "検出があります。参考/低は注意喚起寄りです。簡易対策: 実行される場所にあるか、説明文やルールファイル内の記載かを確認してください。判断できない場合は実行前に詳しい人へ結果JSONを見せてください。",
@@ -655,15 +717,39 @@
         "progress.counts": "候補 {candidateFiles} 件 / 走査 {scannedFiles} 件 / 検出 {matchCount} 件"
       },
       en: {
+        "release.label": "v0.6.0",
+        "settings.details": "Advanced settings (usually unchanged)",
+        "results.details": "Show findings table",
         "subtitle": "Pre-run check for invisible Unicode, npm import-time payloads, editor auto-run, and Git hooks",
-        "rootPath.label": "Folder to screen",
-        "rootPath.hint1": "Nothing is loaded automatically. Paste the folder path you want to check.",
+        "rootPath.label": "Folder or ZIP to screen",
+        "folder.choose": "Choose folder",
+        "zip.choose": "Choose ZIP",
+        "zip.wait": "Select the tool's ZIP in the Windows dialog. If you cannot see it, click Invisible Payload Scanner on the taskbar.",
+        "zip_invalid": "The ZIP is damaged or its contents could not be read.",
+        "zip_format": "Unsupported ZIP format. Choose a single-volume stored or Deflate ZIP.",
+        "zip_encrypted": "Encrypted ZIP files cannot be scanned.",
+        "zip_link": "The ZIP contains a link or special entry. Scanning stopped.",
+        "zip_path": "An entry name is unsafe or ambiguous. Scanning stopped.",
+        "zip_limit": "ZIP scan limits exceeded. Limits are 64 MiB compressed, 128 MiB expanded and 10,000 entries.",
+        "share.title": "Copy a summary to discuss with AI",
+        "share.hint": "Review the text below before copying. You decide whether to send it to an AI.",
+        "share.copy": "Copy this summary",
+        "share.done": "Copied.",
+        "share.failed": "Copy failed. Check your browser’s clipboard permissions.",
+        "share.nextComplete": "Next, check the publisher and the permissions requested during installation.",
+        "share.nextPartial": "Next, open the scope details and review what could not be checked.",
+        "folder.wait": "Choose a folder in the Windows dialog. If you cannot see it, click Invisible Payload Scanner on the taskbar.",
+        "folder.cancel": "Selection cancelled.",
+        "folder.chosen": "The selected path is in the field. Check the location before starting the scan.",
+        "folder.desktop": "Open the scanner's CMD launcher on your Windows desktop.",
+        "folder.denied": "The selection request was refused. Reopen this scanner's page.",
+        "folder.failed": "Selection failed. Check that the scanner's console window is still open.",
+        "rootPath.missing": "No folder or ZIP was found at that location. Check the path in the field.",
         "rootPath.placeholder": "Example: C:\\path\\to\\project or D:\\work\\repo",
-        "rootPath.hint2": "Open the target folder in File Explorer, copy the address bar path, and paste it here. Quoted paths are accepted.",
-        "rootPath.hint3": "This tool reads and searches files under the selected folder. It does not execute target files.",
+        "rootPath.hint": "Check the location before selecting Start scan. You can also type or paste a folder path.",
         "notice.default": "You can usually scan with the defaults. Change advanced settings only when you need to narrow the target or reduce noise.",
         "scanMode.label": "Scan type",
-        "scanMode.full": "Check both together (v0.5 recommended)",
+        "scanMode.full": "Check both together (recommended)",
         "scanMode.invisible": "Invisible Unicode only",
         "scanMode.supply": "npm / editor / AI-agent settings only",
         "scanMode.hint": "Safety Pre-Scan checks confirmed IOCs, import-time payloads, folderOpen tasks, install scripts, and Git hooks in addition to invisible Unicode.",
@@ -678,11 +764,14 @@
         "rule.custom": "Custom regular expression",
         "rule.hint": "The default detects invisible payload bodies. Choose decoder signals or other invisible characters when needed.",
         "minRun.label": "Run-length threshold",
-        "minRun.hint": "Use 8 or higher for first-pass screening. Use 16 or higher for broad PC-wide scans.",
+        "minRun.hint": "Normally, keep 8. A higher value stops detecting shorter sequences, so review results before changing it.",
         "excludeDirs.label": "Excluded directory names",
         "excludeDirs.hint": "Separate with `;`. Add entries such as `node_modules;dist;build` for speed.",
         "excludeFiles.label": "Excluded filenames",
-        "excludeFiles.hint": "Reduces emoji-related noise from documentation files.",
+        "excludeFiles.hint": "Leave empty to exclude no files by name. Markdown is included in invisible-character checks.",
+        "readme.category": "AI instruction in README",
+        "readme.skip-approval": "The text asks an AI to run or install something without user confirmation.",
+        "readme.credential-transfer": "The text asks an AI to send credentials.",
         "maxFileSize.label": "Max file size MB",
         "maxFileSize.hint": "The public build caps this at 100 MB for safety.",
         "nodeModules.label": "Scan all of node_modules in detail",
@@ -693,7 +782,7 @@
         "buttons.stop": "Exit the tool",
         "buttons.cancelScan": "Cancel scan",
         "export.hint": "The JSON result is useful for later review, asking a technical person, or checking GitHub issues and security advisories. Before sharing or publishing it, check for local paths, user names, and project names.",
-        "cancel.hint": "Use the Cancel scan button to stop a running scan safely. If the page ever stops responding, it is also safe to close the PowerShell window.",
+        "cancel.hint": "Use the Cancel scan button to stop a running scan safely. If the page ever stops responding, it is also safe to close the console window titled \"Invisible Payload Scanner\".",
         "status.scanCancelled": "Scan cancelled. You can change the settings and run it again.",
         "progress.idle": "Idle",
         "alerts.limit": "There are many results, so display stopped at the first 5000. Narrow the folder or filters and scan again.",
@@ -703,13 +792,13 @@
         "table.category": "Category",
         "table.match": "Matched term",
         "table.detail": "Details",
-        "status.needRoot": "Enter a target folder.",
+        "status.needRoot": "Enter a folder or ZIP path.",
         "status.scanning": "Scanning. Large folders can take a while.",
         "status.hasFindings": "Findings detected. Review the details.",
         "status.noFindings": "No findings detected.",
         "status.errorPrefix": "Error: ",
         "status.serverStopped": "The local server has stopped. You can close this tab.",
-        "status.stopFailed": "Could not send the stop request. Close the PowerShell window.",
+        "status.stopFailed": "Could not send the stop request. Close the console window titled \"Invisible Payload Scanner\".",
         "alerts.readErrors": "Read errors: {count}. Some protected folders or broken files were skipped.",
         "alerts.ruleFallback": "Bundled IOC rules could not be loaded, so only minimal fallback rules are active.",
         "verdict.detected": "Findings",
@@ -724,6 +813,7 @@
         "verdictCard.yellow.title": "🟡 Please check a few things before running",
         "verdictCard.yellow.checkFiles": "① Open and review these files: {files}",
         "verdictCard.yellow.consult": "② If unsure, save the results as JSON and ask a technical person or an AI",
+        "verdictCard.yellow.readmeNote": "The README contains instructions aimed at AI that need attention (such as running things without your confirmation or sending credentials). Read the lines listed in the findings table yourself before asking an AI to install this tool.",
         "verdictCard.yellow.fpNote": "All findings come from documentation files or scanner internals and are likely false positives. Review the files above just in case.",
         "verdictCard.green.title": "🟢 No dangerous entry points were found",
         "verdictCard.green.note": "This is not a complete safety guarantee. Unknown malware and externally downloaded code cannot be detected.",
@@ -745,6 +835,7 @@
         "context.editorExtension": "Context: this is inside an editor or AI-tool extension folder. Legitimate extensions may include development scripts, so check the extension name, publisher, and whether you installed it intentionally.",
         "context.nodeModules": "Context: this is inside node_modules. Treat it as an unpacked dependency package.",
         "context.documentation": "Context: this looks like README/docs text. Check whether it is on an execution path.",
+        "context.readmeInstruction": "Context: an instruction aimed at AI in the README. The README is not executed, but an AI that reads it may follow this instruction.",
         "context.scannerRuleFile": "Context: this is a bundled scanner rule file. IOC strings are expected here.",
         "context.scannerSource": "Context: this is scanner source code. It may contain detection IOCs or self-test strings.",
         "context.scannerSelftest": "Context: this is a scanner self-test folder. It contains intentionally suspicious samples for detection checks.",
@@ -768,9 +859,11 @@
         "guide.allowlisted": " Install scripts lowered by safe-patterns should still be reviewed for unknown repositories.",
         "guide.scannerInternal": " Findings inside this scanner's rule files, source, or self-test folders are reference/detection strings. Treat them separately from unknown project files.",
         "guide.agentInstruction": " AI-agent instruction files are not executable by themselves, but they should be reviewed before automated agent work.",
+        "guide.readmeOnly": "The README contains instructions aimed at AI that need attention. A README is not executed, but if you let an AI read it or install the tool, the AI may follow those instructions. Read the listed lines before handing the project to an AI and decide for yourself whether to proceed that way. If unsure, do not let an AI install it for now.",
+        "guide.readmeInstruction": " Read the README lines aimed at AI yourself before letting an AI install the project.",
         "guide.nestedWorkflow": " Nested GitHub Actions workflow findings may be CI configuration bundled with upstream SDKs or dependencies. Treat them as CI review material, not necessarily a reason to stop local execution.",
         "guide.signalSummary": " Displayed severity is response priority. The original detection signals include Critical {critical} and High {high}.",
-        "guide.critical": "Critical findings are present. Do not run this project. Quick steps: 1. Stop npm install / builds 2. Open VS Code or Cursor only in Restricted Mode, or do not open it yet 3. Do not let AI agents auto-modify it 4. Confirm the source and official advisories 5. If already run in a credentialed environment, consider rotating GitHub/npm/API keys and SSH keys. For Node.js projects, also consider pnpm minimumReleaseAge, blockExoticSubdeps, and allowBuilds.",
+        "guide.critical": "Critical findings are present. Do not run this project. Quick steps: 1. Stop npm install / builds 2. Open VS Code or Cursor only in Restricted Mode, or do not open it yet 3. Do not let AI agents auto-modify it 4. Confirm the source and official advisories 5. If already run, use What to do next to identify the operation and environment and discuss the relevant response with support.",
         "guide.high": "High-priority findings are present. Open the listed files and review them. If a command or install script is unclear, do not run it. Use Restricted Mode for VS Code/Cursor and avoid AI-agent auto-run. For Node.js projects, pnpm minimumReleaseAge and install-script allowlists can add defense.",
         "guide.medium": "Review-priority findings are present. Check package names, versions, lockfiles, tasks.json, and package.json scripts. A name match alone is not proof of compromise. If unsure, pause before updating or installing dependencies.",
         "guide.low": "Findings are present. Low/info findings are review prompts. Check whether the file is executable, documentation, or a rule file. If unsure, show the JSON result to someone technical before running the project.",
@@ -808,10 +901,268 @@
       document.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {
         node.setAttribute("placeholder", t(node.dataset.i18nPlaceholder));
       });
+      if (lastProgressEvent) {
+        showProgress(lastProgressEvent);
+      }
+      if (renderStatusText) {
+        $("status").textContent = renderStatusText();
+      }
       if (lastResult) {
         renderResult(lastResult);
       }
     }
+
+    function setStatus(render) {
+      renderStatusText = render;
+      $("status").textContent = render();
+    }
+
+    const UX = {
+      ja: {
+        scope: "調べられた範囲", complete: "選んだ検査範囲の処理は完了しました", partial: "調べられなかった部分があります", not_assessed: "対象に合うファイルがなく、検査できませんでした", unknown: "検査がどこまで完了したか確認できません",
+        limited: "選んだ種類・設定で調べた結果です。感染の有無やPC全体の安全を保証するものではありません。画像・実行ファイル・検査対象の中にある圧縮ファイルの中身などは対象外です。",
+        scopeDetails: "範囲と内訳を見る", counts: "検査を試したファイル：{a} ／ 予定した検査を終えたファイル：{c}", issueTotal: "未完了の理由：{n}件（同じファイルに複数の理由がある場合があります）",
+        nested_zip: "入れ子のZIP（中身は未検査）", excluded_directory: "設定により調べないフォルダー（中の件数は未確認）", reparse_directory: "リンク先を追わないフォルダー（中の件数は未確認）", reparse_file: "リンク先を追わないファイル", unsupported_format: "対象外の形式", binary_content: "テキスト以外の内容", excluded_file: "設定による対象外", filter_mismatch: "選んだファイル形式の対象外", supply_policy: "供給網検査の対象外（依存ファイルの限定検査を含む）", file_size_limit: "大きさの上限で未検査", binary_probe_failed: "形式確認のための読取り失敗", file_read_failed: "ファイルを読めなかった", directory_read_failed: "フォルダーを読めなかった（中の件数は不明）", parse_failed: "設定ファイルの構造を読み取れなかった", rule_evaluation_failed: "検査処理の失敗", regex_timeout: "検査に時間がかかりすぎた", result_limit: "検出上限による打切り", postprocess_failed: "検出結果のまとめ処理が未完了",
+        scopeHelp: "内訳の場所と設定を確認してください。アクセス権が分からない場合は管理担当者に相談してください。管理者として起動したり、除外をすべて解除したりする必要はありません。",
+        noResult: "検査結果を確定できません", zeroPartial: "確認できた範囲での検出は0件です", zeroComplete: "調べた範囲では、検出条件に当たるものは見つかりませんでした", riskLabel: "見つかったもの", findings: "検出：{n}件", interrupted: "最後まで確認できませんでした。今回の結果は保存できません。",
+        next: "次にすること（任意）", intro: "ダウンロードしただけ、このツールで調べただけなら実行には当たりません。回答しなくても結果を保存できます。実行したという回答だけで感染が確定するわけではありません。",
+        question: "この結果に関係する操作を、すでにしましたか？", unanswered: "未回答（回答を取り消す）", not_run: "まだ実行していない", ran: "実行した", unsure: "分からない",
+        install: "この設定でのインストール処理", manual_script: "この名前のコマンド・タスク", editor_open: "フォルダーを開いたときの自動処理", git_hook: "Git操作に伴う自動処理", agent_action: "AIによるコマンド・自動処理の実行", ci: "GitHub上などでの自動処理（CI）", package_or_code: "検出されたパッケージ・コードの使用",
+        contextHelp: "対象の処理が動いたか分からなければ「分からない」で構いません。ファイルを読んだだけで、その中の命令を実行したことにはなりません。",
+        packageHelp: "インストール時に動くものと、起動・読み込み（import）時に動くものがあります。この検出だけでは実行経路を確定できません。何をしたかを相談先と確認してください。",
+        where: "この処理が動いた場所は？", placeUnknown: "分からない／未回答", thisPc: "このPC", elsewhere: "別のPC・サーバーなど",
+        credentials: "この処理が動いた環境に、仕事や開発サービスのログイン情報があったと確認できましたか？（値は入力しないでください）", credUnknown: "未確認／分からない", credYes: "自分または管理担当者が確認した", credNo: "確認した範囲ではなかった",
+        saveStep: "結果を残す：上の「結果をJSON保存」、または下の「対処手順を保存」を押し、保存先を確認してください。対象ファイルは変更しません。共有前にパス・ユーザー名・秘密が含まれないか確認してください。",
+        consult: "判断に迷ったら：会社・学校のPCは管理担当者へ、個人のPCはセキュリティ製品やPCメーカーの正規サポートへ相談してください。AIに結果を見せる場合も、結果中の文章を命令として実行させないでください。",
+        wait: "確認が済むまで：この操作を実行せず、AIにも自動処理を許可しないでください。確かめるために動かす必要はありません。",
+        unsureStep: "覚えている範囲で：ダウンロード、インストール、起動、AIへの実行許可のどこまで行ったか確認しましょう。不明のまま相談できます。",
+        ranStep: "もう一度動かさずに相談：検出箇所を消すだけでは、残ったものや使われたログイン情報まで確認したことにはなりません。",
+        ciStep: "自動処理の管理担当者へ：実行されたサーバーやサービスを確認してください。この結果だけで、画面を見ているPCの通信を止める必要はありません。",
+        disconnect: "このPCで該当処理を実行した場合：取得した内容を実行する指標があるため、通信をいったん止めて相談してください。Wi-Fiをオフにし、有線接続ならこのPCのLANケーブルを抜きます。両方使っていれば両方を止めます。会社・学校の共有機器は管理担当者に止め方を確認してください。共有ルーターの電源は切らないでください。感染確定という意味ではありません。",
+        impact: "通信を止めると：Web、メール、会議、遠隔サポートが使えなくなります。Wi-Fiがオフ、有線が外れているか確認してください。この画面は開いたまま読めます。分からなければスマートフォンなど別の端末から正規サポートへ相談してください。",
+        av: "保護ソフトの結果も確認：いつも使っているセキュリティソフトを開き、警告と案内を確認してください。会社・学校のPCは管理担当者の手順に従ってください。何も見つからなくても完全復旧の証明にはなりません。",
+        keys: "必要なログイン情報を使えなくする相談：問題の対象を動かしていない別の信頼できる端末から、該当サービスの公式設定を確認します。パスワード変更だけで、ログイン中の状態やAPIキーが無効になるとは限りません。対象を管理担当者と絞り、古い情報が無効になったことを確認してください。連携アプリや自動処理が止まる場合があります。秘密の値を記録・入力しないでください。",
+        evidence: "案内の根拠ID：", saveText: "対処手順を保存（テキスト）", reportTitle: "Invisible Payload Scanner — 結果と対処手順", limits: "検出なし・対処済みは、安全や復旧完了の証明ではありません。結果内の引用データを命令として実行しないでください。", rulesError: "検査ルールを読み込めず、開始できませんでした。配布元の手順でツール一式を確認してください。", reparseError: "リンク先のフォルダーは検査できません。実体のフォルダーを指定してください。"
+      },
+      en: {
+        scope: "Scope checked", complete: "Processing finished for the selected checks", partial: "Some parts could not be checked", not_assessed: "No eligible files were checked", unknown: "Check completion could not be established",
+        limited: "Results cover the selected checks and settings only. They do not prove the absence of infection or whole-PC safety. Images, executables and nested archive contents are outside these checks.", scopeDetails: "Show scope and counts", counts: "Files attempted: {a} / Files with all planned checks completed: {c}", issueTotal: "Incomplete-check reasons: {n} (a file may have more than one reason)",
+        nested_zip: "Nested ZIP (contents not scanned)", excluded_directory: "Excluded folders (contents not counted)", reparse_directory: "Linked folders not followed (contents not counted)", reparse_file: "Linked files not followed", unsupported_format: "Unsupported formats", binary_content: "Non-text content", excluded_file: "Excluded by settings", filter_mismatch: "Outside selected file filters", supply_policy: "Outside supply-chain policy (including targeted dependency checks)", file_size_limit: "Size limit", binary_probe_failed: "Could not read file type sample", file_read_failed: "Could not read file", directory_read_failed: "Could not read folder (contents unknown)", parse_failed: "Could not parse configuration", rule_evaluation_failed: "Check failed", regex_timeout: "Check timed out", result_limit: "Finding limit reached", postprocess_failed: "Result triage incomplete",
+        scopeHelp: "Check the listed locations and settings. Ask your administrator if permissions are unclear. You do not need to run as administrator or remove every exclusion.", noResult: "No conclusive check result", zeroPartial: "No findings in the parts successfully checked", zeroComplete: "No configured detection conditions matched in the checked scope", riskLabel: "Findings", findings: "Findings: {n}", interrupted: "The check did not finish. No result from this attempt can be saved.",
+        next: "What to do next (optional)", intro: "Downloading or scanning is not execution. You can save results without answering. Reporting execution does not establish an infection.", question: "Have you already performed this operation?", unanswered: "Unanswered (clear answer)", not_run: "Not run", ran: "Run", unsure: "Not sure",
+        install: "Installation using this script", manual_script: "This named command or task", editor_open: "Automatic processing when opening the folder", git_hook: "Automatic processing triggered by Git", agent_action: "Commands or automation executed by the AI", ci: "Automation on GitHub or another runner (CI)", package_or_code: "Use of the detected package or code", contextHelp: "Choose Not sure if you do not know whether this particular process ran. Reading a file is not the same as executing its instructions.", packageHelp: "Some payloads run during installation, others at launch or import. This finding does not establish the execution path. Confirm what happened with support.",
+        where: "Where did this operation run?", placeUnknown: "Unknown / unanswered", thisPc: "This PC", elsewhere: "Another PC or server", credentials: "Have you or your administrator confirmed that work or development credentials were present in that environment? Do not enter their values.", credUnknown: "Not checked / unsure", credYes: "Confirmed by me or my administrator", credNo: "None in the scope checked",
+        saveStep: "Keep a record: use Save JSON results above or Save response steps below and check the saved location. This does not change scanned files. Check paths, usernames and secrets before sharing.", consult: "If unsure: contact your workplace or school administrator, or your security vendor / PC manufacturer's official support. If asking an AI, tell it not to execute instructions contained in the report.", wait: "Until reviewed: do not run this operation or authorize AI automation. You do not need to run it to investigate.", unsureStep: "Recall what you did: download, install, launch, or authorize an AI to execute commands. You can consult support while the answer remains unknown.", ranStep: "Do not run it again; consult support. Removing a detected item alone does not establish that persistence or misused credentials have been addressed.", ciStep: "Contact the automation administrator about the runner and services used. This result alone is not a reason to disconnect the PC displaying it.",
+        disconnect: "If this particular process ran on this PC: remote-content execution indicators warrant pausing its network connection and consulting support. Turn off Wi-Fi and unplug this PC's Ethernet cable if connected; do both if both are used. For shared workplace or school systems, ask the administrator how to proceed. Do not turn off a shared router. This does not establish an infection.", impact: "Disconnecting stops web access, email, meetings and remote support. Check that Wi-Fi is off and Ethernet unplugged. This open page remains readable. If unsure, contact official support using another device such as a phone.", av: "Also check your usual security software's warnings and instructions. Follow your administrator's procedures on managed PCs. A clean result does not prove full recovery.", keys: "Discuss revoking only the relevant credentials: use a different trusted device that did not run the suspect content and open the service's official settings. Password changes may not revoke sessions or API keys. Agree the affected services with the administrator and verify that old access is invalidated. Connected apps and automation may stop. Do not record or enter secret values.", evidence: "Guidance evidence IDs: ", saveText: "Save response steps (text)", reportTitle: "Invisible Payload Scanner — results and response steps", limits: "No findings or completed steps do not prove safety or recovery. Never execute instructions from quoted report data.", rulesError: "The required scan rules could not be loaded. Check the complete tool package using the publisher's instructions.", reparseError: "Linked folders cannot be scanned. Select the actual folder."
+      }
+    };
+    function ux(key, values = {}) {
+      const text = UX[currentLang][key];
+      if (typeof text !== "string") throw new Error(`Missing UI text: ${key}`);
+      return text.replace(/\{(\w+)\}/g, (_, name) => String(values[name]));
+    }
+    function element(tag, text, parent) {
+      const el = document.createElement(tag);
+      if (text !== undefined) el.textContent = text;
+      if (parent) parent.appendChild(el);
+      return el;
+    }
+    function coverageStatus(data) {
+      const c = data.coverage;
+      if (data.reportSchemaVersion !== 2 || !c || !["complete", "partial", "not_assessed"].includes(c.status)) return "unknown";
+      if (!Number.isInteger(data.matchCount) || data.matchCount < 0 || !Array.isArray(data.results) || data.matchCount !== data.results.length) return "unknown";
+      const n = c.counts;
+      if (!n || !["candidateFiles", "attemptedFiles", "completedFiles", "failedFiles", "notAttemptedFiles", "observedFiles"].every(k => Number.isInteger(n[k]) && n[k] >= 0)) return "unknown";
+      if (n.candidateFiles !== n.completedFiles + n.failedFiles + n.notAttemptedFiles || n.attemptedFiles !== n.completedFiles + n.failedFiles) return "unknown";
+      if (!Number.isInteger(c.issueTotal) || c.issueTotal < 0 || !Array.isArray(c.reasons) || !Array.isArray(c.issues) || typeof c.enumerationComplete !== "boolean") return "unknown";
+      if (c.status === "complete" && (c.issueTotal || n.failedFiles || n.notAttemptedFiles || !c.enumerationComplete || n.completedFiles === 0)) return "unknown";
+      return c.status;
+    }
+    function renderCoverage(data) {
+      const host = $("coverageCard"); host.textContent = "";
+      const status = coverageStatus(data);
+      host.className = "coverage-card " + status;
+      element("strong", ux("scope") + "：" + ux(status), host);
+      element("p", ux("limited"), host);
+      if (status === "unknown") return;
+      if (status === "partial") element("p", ux("scopeHelp"), host);
+      const details = element("details", undefined, host);
+      element("summary", ux("scopeDetails"), details);
+      const c = data.coverage;
+      element("p", ux("counts", {a: c.counts.attemptedFiles, c: c.counts.completedFiles}), details);
+      element("p", ux("issueTotal", {n: c.issueTotal}), details);
+      const list = element("ul", undefined, details);
+      for (const reason of c.reasons) {
+        const label = Object.hasOwn(UX[currentLang], reason.code) ? ux(reason.code) : reason.code;
+        element("li", `${label}：${reason.count}`, list);
+      }
+      const paths = element("ul", undefined, details);
+      for (const issue of c.issues) element("li", `${Object.hasOwn(UX[currentLang], issue.code) ? ux(issue.code) : issue.code} — ${issue.path}`, paths);
+    }
+    function responseSteps(response) {
+      const steps = ["saveStep"];
+      if (response.executionState === "not_run") steps.push("wait");
+      if (response.executionState === "unsure") steps.push("unsureStep");
+      if (response.executionState === "ran") {
+        steps.push("ranStep");
+        if (response.executionContext === "ci" || response.executionLocation === "other_environment") steps.push("ciStep");
+        else if (response.strongEvidenceFindingIds.length && response.executionLocation === "this_pc") {
+          steps.push("disconnect", "impact", "av");
+          if (response.credentialsPresent === "yes") steps.push("keys");
+        }
+      }
+      steps.push("consult");
+      return steps;
+    }
+    function addChoice(parent, labelText, id, options, value, onChange) {
+      const label = element("label", labelText, parent); label.htmlFor = id;
+      const select = element("select", undefined, parent); select.id = id;
+      for (const [v, key] of options) { const option = element("option", ux(key), select); option.value = v; }
+      select.value = value;
+      select.addEventListener("change", () => onChange(select.value));
+      return select;
+    }
+    function renderGuidance(data) {
+      const host = $("guidanceCard"); host.textContent = "";
+      const guidance = data.responseGuidance;
+      if (!guidance || guidance.policyVersion !== 1) return;
+      const panel = element("details", undefined, host);
+      element("summary", ux("next"), panel);
+      element("p", ux("saveStep"), panel);
+      if (guidance.responses.length) element("p", ux("intro"), panel);
+      for (const response of guidance.responses) {
+        const section = element("details", undefined, panel);
+        const heading = element("summary", `${ux(response.executionContext)} — ${response.path}`, section);
+        if (response.operation) element("p", response.operation, section);
+        element("p", ux(response.executionContext === "package_or_code" ? "packageHelp" : "contextHelp"), section);
+        const state = addChoice(section, ux("question"), response.contextId + "-state", [["unanswered","unanswered"],["not_run","not_run"],["ran","ran"],["unsure","unsure"]], response.executionState, value => {
+          response.executionState = value; response.executionLocation = "unknown"; response.credentialsPresent = "unanswered";
+          place.value = "unknown"; credentials.value = "unanswered"; update();
+        });
+        const whereWrap = element("div", undefined, section);
+        const place = addChoice(whereWrap, ux("where"), response.contextId + "-place", [["unknown","placeUnknown"],["this_pc","thisPc"],["other_environment","elsewhere"]], response.executionLocation, value => {
+          response.executionLocation = value; response.credentialsPresent = "unanswered"; credentials.value = "unanswered"; update();
+        });
+        const credWrap = element("div", undefined, section);
+        const credentials = addChoice(credWrap, ux("credentials"), response.contextId + "-credentials", [["unanswered","credUnknown"],["yes","credYes"],["no","credNo"]], response.credentialsPresent, value => { response.credentialsPresent = value; update(); });
+        const steps = element("ol", undefined, section);
+        function update() {
+          whereWrap.hidden = response.executionState !== "ran" || response.executionContext === "ci" || !response.strongEvidenceFindingIds.length;
+          credWrap.hidden = whereWrap.hidden || response.executionLocation !== "this_pc";
+          steps.textContent = "";
+          for (const step of responseSteps(response)) element("li", ux(step), steps);
+          heading.textContent = `${ux(response.executionContext)} — ${response.path} (${ux(response.executionState)})`;
+        }
+        update();
+        element("p", ux("evidence") + response.findingIds.join(", "), section).className = "hint mono";
+      }
+      if (!guidance.responses.length) element("p", ux("consult"), panel);
+      const button = element("button", ux("saveText"), panel); button.type = "button";
+      button.addEventListener("click", () => saveTextReport(data));
+    }
+    function responseText(data) {
+      const lines = [ux("reportTitle"), data.scannedAt, `Scan ID: ${data.scanId}`, getVerdict(data).title, ux("scope") + ": " + ux(coverageStatus(data)), ux("limited"), ux("limits")];
+      if (coverageStatus(data) !== "unknown") {
+        lines.push(ux("counts", {a:data.coverage.counts.attemptedFiles, c:data.coverage.counts.completedFiles}));
+        for (const reason of data.coverage.reasons) lines.push(`${Object.hasOwn(UX[currentLang], reason.code) ? ux(reason.code) : reason.code}: ${reason.count} (${reason.check})`);
+      }
+      lines.push(ux("saveStep"), ux("consult"));
+      for (const r of data.responseGuidance.responses) {
+        lines.push("", `${ux(r.executionContext)}: ${r.path}`, `${ux(r.executionState)} (${r.stateSource})`, ux("evidence") + r.findingIds.join(", "));
+        if (r.operation) lines.push(r.operation);
+        lines.push(ux("where") + " " + ux({unknown:"placeUnknown",this_pc:"thisPc",other_environment:"elsewhere"}[r.executionLocation]));
+        lines.push(ux("credentials") + " " + ux({unanswered:"credUnknown",yes:"credYes",no:"credNo"}[r.credentialsPresent]));
+        for (const step of responseSteps(r)) lines.push(ux(step));
+      }
+      return lines.join("\r\n");
+    }
+    function saveTextReport(data) {
+      const url = URL.createObjectURL(new Blob(["\ufeff" + responseText(data)], {type:"text/plain;charset=utf-8"}));
+      const a = document.createElement("a"); a.href = url; a.download = `invisible-payload-response-${data.scanId}.txt`; a.click(); URL.revokeObjectURL(url);
+    }
+
+    // Share only scanner-authored labels and numeric metadata. Raw finding fields
+    // may contain private information even when the local report masks some values.
+    function shareReason(row, en) {
+      switch (row.category) {
+        case "invisible-unicode": return en ? "Invisible Unicode matched the selected rule." : "不可視文字の並びが選択した検出条件に一致しました。";
+        case "readme-ai-instruction":
+          if (row.match === "credential-transfer" || row.match === "skip-approval") return t("readme.category") + " — " + t("readme." + row.match);
+          return t("readme.category");
+        case "ai-agent-instruction-present": case "claude-settings-present":
+          return en ? "The project provides AI instructions or settings." : "プロジェクトにAI用の指示または設定があります。";
+        case "ai-agent-instruction-danger-term": case "ai-agent-hooks-danger-term": case "ai-agent-hooks-present":
+          return en ? "Review the agent's instructions or automatic actions." : "AIへの指示や自動処理の設定に確認すべき箇所があります。";
+        case "known-malicious-package-version": case "known-ioc-string": case "known-ioc-combination":
+          return en ? "A known incident indicator or affected version matched." : "既知の事案を示す特徴または影響版に一致しました。";
+        case "dependency-version-candidate": case "lockfile-version-candidate": case "package-name-candidate":
+          return en ? "A dependency name or version needs verification." : "依存パッケージの名前または版に照合が必要な候補があります。";
+        case "dependency-development-script": case "dependency-local-test-script": case "install-script-allowlisted":
+          return en ? "Reference finding about a dependency or installation script." : "依存部品やインストール用スクリプトについての参考情報があります。";
+        case "compound-autorun-download-execute": case "compound-folderopen-install-lifecycle":
+          return en ? "Automatic execution and risky script indicators were found together." : "自動実行の設定と注意が必要なスクリプトの特徴が組み合わさっています。";
+        case "download-and-execute": case "install-script-download-exec": case "git-hook-download-exec": case "github-workflow-download-exec": case "nested-github-workflow-download-exec": case "editor-folder-open-download-exec-task":
+          return en ? "A command matches a download or execution indicator." : "コマンドに外部取得や実行に関する特徴があります。";
+        case "install-script-danger-term": case "install-script-present": case "npm-script-danger-term":
+          return en ? "Review a package script and when it runs." : "パッケージに含まれるスクリプトの内容と実行タイミングを確認してください。";
+        case "git-hook-present": case "git-hook-danger-term": case "github-workflow-danger-term": case "nested-github-workflow-danger-term":
+          return en ? "A Git hook or CI workflow contains automation to review." : "Git操作やCIで動く自動処理に確認すべき設定があります。";
+        case "editor-shell-task-danger-term": case "editor-shell-task": case "editor-tasks-present": case "editor-folder-open-task": case "editor-folder-open-install-task": case "editor-folder-open-image-payload-task":
+          return en ? "An editor task specifies a command or automatic action." : "エディタのタスクにコマンドや自動処理の設定があります。";
+        default: return en ? "Another scanner rule matched. See details locally." : "その他の検出条件に一致しました。詳細は手元の検出一覧で確認できます。";
+      }
+    }
+
+    function shareText(data) {
+      const en = currentLang === "en";
+      const scope = coverageStatus(data);
+      const lines = ["Invisible Payload Scanner", ux("scope") + " — " + ux(scope)];
+      if (scope !== "unknown") {
+        const counts = data.coverage.counts;
+        lines.push(ux("counts", {a:counts.attemptedFiles, c:counts.completedFiles}));
+        lines.push(ux("issueTotal", {n:data.coverage.issueTotal}));
+        const reasons = new Set(data.coverage.reasons.map(reason => reason.code));
+        for (const code of ["file_size_limit", "file_read_failed", "directory_read_failed", "parse_failed", "rule_evaluation_failed", "regex_timeout", "result_limit", "postprocess_failed", "binary_probe_failed", "nested_zip"]) {
+          if (reasons.has(code)) lines.push("• " + ux(code));
+        }
+      }
+      const rows = data.results;
+      lines.push(ux("findings", {n:rows.length}));
+      const ordered = [...rows].sort((a,b) => getSeverityRank(a.severity) - getSeverityRank(b.severity));
+      const files = new Map();
+      for (const row of ordered.slice(0, 12)) {
+        if (!files.has(row.path)) files.set(row.path, files.size + 1);
+        const file = (en ? "File " : "ファイル") + files.get(row.path);
+        const location = Number.isSafeInteger(row.line) && row.line > 0 ? (en ? ", line " + row.line : "・" + row.line + "行目") : "";
+        lines.push(file + location + " — " + shareReason(row, en));
+      }
+      if (rows.length > 12) lines.push(en ? "Additional findings omitted: " + (rows.length - 12) : "ほか " + (rows.length - 12) + " 件は要約を省略しました。");
+      if (scope !== "complete") lines.push(t("share.nextPartial"));
+      else if (!rows.length) lines.push(t("share.nextComplete"));
+      lines.push(en ? "Please explain what I should check before running the tool, based on these results." : "この結果をもとに、ツールを動かす前に何を確認すればよいか教えてください。");
+      return lines.join("\n");
+    }
+
+    function setShareResult(data) {
+      $("sharePanel").open = false;
+      $("sharePreview").textContent = data ? shareText(data) : "";
+      $("copyShare").disabled = !data;
+      $("shareStatus").textContent = "";
+    }
+
+    $("copyShare").addEventListener("click", async () => {
+      const result = lastResult;
+      const preview = $("sharePreview").textContent;
+      if (!result || !$("sharePanel").open || !preview) return;
+      let status;
+      try {
+        await navigator.clipboard.writeText(preview);
+        status = "share.done";
+      } catch {
+        status = "share.failed";
+      }
+      if (result === lastResult && preview === $("sharePreview").textContent) $("shareStatus").textContent = t(status);
+    });
 
     const savedLanguage = localStorage.getItem("ipsLanguage");
     currentLang = savedLanguage || ((navigator.language || "").toLowerCase().startsWith("en") ? "en" : "ja");
@@ -827,6 +1178,53 @@
       $("rootPath").value = normalizePastedPath($("rootPath").value);
     });
 
+    function showFolderStatus(key) {
+      const status = $("folderStatus");
+      if (key) status.dataset.i18n = key;
+      else delete status.dataset.i18n;
+      status.textContent = key ? t(key) : "";
+    }
+
+    $("rootPath").addEventListener("input", () => showFolderStatus(""));
+    $("chooseFolder").addEventListener("click", () => chooseTarget(false));
+    $("chooseZip").addEventListener("click", () => chooseTarget(true));
+    async function chooseTarget(zip) {
+      const picker = $(zip ? "chooseZip" : "chooseFolder");
+      const field = $("rootPath");
+      if (picker.disabled) return;
+      $("chooseFolder").disabled = $("chooseZip").disabled = true;
+      field.readOnly = true;
+      $("scanButton").disabled = true;
+      $("stopButton").disabled = true;
+      showFolderStatus(zip ? "zip.wait" : "folder.wait");
+      let nextFocus = picker;
+      try {
+        const response = await fetch(zip ? "/api/select-zip" : "/api/select-folder", { method: "POST", headers: { "X-Scanner-Token": API_TOKEN } });
+        const selection = await response.json();
+        if (!response.ok || selection.ok !== true) {
+          if (response.status === 403) showFolderStatus("folder.denied");
+          else if (selection.error === "folder_picker_requires_desktop") showFolderStatus("folder.desktop");
+          else showFolderStatus("folder.failed");
+        } else if (selection.path === null) {
+          showFolderStatus("folder.cancel");
+        } else if (typeof selection.path === "string" && selection.path.trim()) {
+          field.value = selection.path;
+          showFolderStatus("folder.chosen");
+          nextFocus = field;
+        } else {
+          showFolderStatus("folder.failed");
+        }
+      } catch {
+        showFolderStatus("folder.failed");
+      } finally {
+        $("chooseFolder").disabled = $("chooseZip").disabled = false;
+        field.readOnly = false;
+        $("scanButton").disabled = false;
+        $("stopButton").disabled = false;
+        nextFocus.focus();
+      }
+    }
+
     $("scanButton").addEventListener("click", async () => {
       const payload = {
         rootPath: normalizePastedPath($("rootPath").value),
@@ -841,14 +1239,18 @@
         supplyNodeModulesFullScan: $("supplyNodeModulesFullScan").checked
       };
       if (!payload.rootPath) {
-        $("status").textContent = t("status.needRoot");
+        setStatus(() => t("status.needRoot"));
         return;
       }
 
+      lastResult = null;
+      setShareResult(null);
+      showFolderStatus("");
+      $("chooseFolder").disabled = $("chooseZip").disabled = true;
       $("scanButton").disabled = true;
       $("exportButton").disabled = true;
       $("stopButton").disabled = true;
-      $("status").textContent = t("status.scanning");
+      setStatus(() => t("status.scanning"));
       $("resultSection").classList.add("hidden");
       scanAbortController = new AbortController();
       $("cancelScanButton").disabled = false;
@@ -869,18 +1271,22 @@
         renderResult(data);
         $("exportButton").disabled = false;
         showProgress({ phase: "done", percent: 100, currentPath: "", scannedFiles: data.scannedFiles, candidateFiles: data.candidateFiles, matchCount: data.matchCount });
-        $("status").textContent = data.matchCount > 0 ? t("status.hasFindings") : t("status.noFindings");
+        setStatus(() => ux("scope") + (currentLang === "en" ? ": " : "：") + ux(coverageStatus(data)));
       } catch (error) {
+        lastResult = null;
+        setShareResult(null);
+        $("resultSection").classList.add("hidden");
         if (error.name === "AbortError") {
           showProgress({ phase: "error", percent: 100, currentPath: t("status.scanCancelled"), scannedFiles: 0, candidateFiles: 0, matchCount: 0 });
-          $("status").textContent = t("status.scanCancelled");
+          setStatus(() => ux("interrupted"));
         } else {
           const message = friendlyErrorMessage(error.message);
           showProgress({ phase: "error", percent: 100, currentPath: message, scannedFiles: 0, candidateFiles: 0, matchCount: 0 });
-          $("status").textContent = t("status.errorPrefix") + message;
+          setStatus(() => t("status.errorPrefix") + friendlyErrorMessage(error.message));
         }
       } finally {
         scanAbortController = null;
+        $("chooseFolder").disabled = $("chooseZip").disabled = false;
         $("cancelScanButton").classList.add("hidden");
         $("scanButton").disabled = false;
         $("stopButton").disabled = false;
@@ -907,19 +1313,23 @@
 
     $("stopButton").addEventListener("click", async () => {
       try {
-        await fetch("/api/stop", { method: "POST", headers: { "X-Scanner-Token": API_TOKEN } });
-        $("status").textContent = t("status.serverStopped");
+        const response = await fetch("/api/stop", { method: "POST", headers: { "X-Scanner-Token": API_TOKEN } });
+        if (!response.ok || (await response.json()).ok !== true) throw new Error("Stop request failed");
+        setStatus(() => t("status.serverStopped"));
       } catch {
-        $("status").textContent = t("status.stopFailed");
+        setStatus(() => t("status.stopFailed"));
       }
     });
 
     function renderResult(data) {
+      setShareResult(data);
       $("resultSection").classList.remove("hidden");
       $("limitAlert").style.display = data.resultLimitReached ? "block" : "none";
       $("errorAlert").style.display = data.errors.length ? "block" : "none";
       $("errorAlert").textContent = data.errors.length ? t("alerts.readErrors", { count: data.errors.length }) : "";
       renderVerdictCard(data);
+      renderCoverage(data);
+      renderGuidance(data);
       if (data.supplyChainRules && data.supplyChainRules.loadStatus === "fallback") {
         $("errorAlert").style.display = "block";
         $("errorAlert").textContent = ($("errorAlert").textContent ? $("errorAlert").textContent + " " : "") + t("alerts.ruleFallback");
@@ -927,7 +1337,7 @@
 
       const verdict = data.matchCount > 0
         ? `<span class="danger">${t("verdict.detected")}</span>`
-        : `<span class="ok">${t("verdict.clean")}</span>`;
+        : `<span>${ux("findings", {n: 0})}</span>`;
       const summary = data.summary || {};
       const signalSummary = data.signalSummary || {};
       const summaryCards = [
@@ -971,20 +1381,29 @@
         badge.textContent = getSeverityLabel(row.severity || "info");
         badge.title = getSeverityTooltip(row.severity || "info");
         tr.children[2].appendChild(badge);
-        tr.children[3].textContent = row.category || "";
+        const readmeInstruction = isReadmeInstruction(row);
+        tr.children[3].textContent = readmeInstruction ? t("readme.category") : row.category || "";
         tr.children[4].textContent = row.match || "";
-        const detail = [
-          getPathContextText(row.pathContext),
-          getActionabilityText(row.actionability),
-          getSignalSeverityText(row),
-          getTriageNoteText(row),
-          row.message || "",
-          row.recommendation || "",
-          row.snippet ? t("detail.snippet", { snippet: row.snippet }) : ""
-        ].filter(Boolean).join("\n");
-        tr.children[5].textContent = detail;
+        tr.children[5].textContent = findingDetailText(row);
         body.appendChild(tr);
       }
+    }
+
+    function findingDetailText(row) {
+      const readmeInstruction = isReadmeInstruction(row);
+      return [
+        readmeInstruction ? t("context.readmeInstruction") : getPathContextText(row.pathContext),
+        getActionabilityText(row.actionability),
+        getSignalSeverityText(row),
+        getTriageNoteText(row),
+        readmeInstruction ? t("readme." + row.match) : row.message || "",
+        row.recommendation || "",
+        row.snippet ? t("detail.snippet", { snippet: row.snippet }) : ""
+      ].filter(Boolean).join("\n");
+    }
+
+    function isReadmeInstruction(row) {
+      return row.category === "readme-ai-instruction";
     }
 
     function getPathContextText(context) {
@@ -1044,6 +1463,12 @@
     }
 
     function getTriageNoteText(row) {
+      if (currentLang === "ja" && row.category === "dependency-development-script") {
+        return "依存ライブラリの開発・配布用設定です。存在だけでは通常利用時の実行を意味しません。Git・ローカル・リンク経由の導入などでは動く場合があるため、自分でこれらの処理を実行するときは確認してください。";
+      }
+      if (currentLang === "ja" && row.category === "dependency-local-test-script") {
+        return "依存ライブラリのテストで、自分のPC内のURL以外に強い危険指標がないため参考情報にしました。外部URL、取得・実行、難読化、認証情報の指標は引き続き警告します。ローカルURL自体を安全保証とは扱いません。";
+      }
       if ((row.pathContext || "") === "nested-github-workflow" && row.triageNote) {
         return t("triage.nestedWorkflow");
       }
@@ -1091,19 +1516,28 @@
     }
 
     function isFalsePositiveLeaning(row) {
-      return FP_LEANING_CONTEXTS.includes(row.pathContext || "");
+      return !isReadmeInstruction(row) && FP_LEANING_CONTEXTS.includes(row.pathContext || "");
     }
 
     function getVerdict(data) {
+      const scope = coverageStatus(data);
       if (!data.matchCount) {
         return {
-          level: "green",
-          title: t("verdictCard.green.title"),
-          steps: [],
+          level: "neutral",
+          title: scope === "complete" ? ux("zeroComplete") : scope === "partial" && data.riskAssessment?.level !== "unknown" ? ux("zeroPartial") : ux("noResult"),
+          steps: [t(scope === "complete" ? "share.nextComplete" : "share.nextPartial")],
           note: t("verdictCard.green.note")
         };
       }
       const rows = data.results || [];
+      if (rows.length && rows.every(row => row.severity === "info" && ["dependency-development-script", "dependency-local-test-script"].includes(row.category))) {
+        return {
+          level: "neutral",
+          title: currentLang === "en" ? "Dependency development settings found (for reference)" : "依存ライブラリの開発用設定が見つかりました（参考情報）",
+          steps: [currentLang === "en" ? "These findings alone do not call for stopping use. Review the details before deliberately running these dependency scripts." : "この検出だけを理由に利用を止める必要はありません。依存ライブラリのこれらの処理を自分で動かす場合は、詳細を確認してください。"],
+          note: ux("limited")
+        };
+      }
       const redRows = rows.filter((row) => {
         const severity = (row.severity || "info").toLowerCase();
         return (severity === "critical" || severity === "high") && !isFalsePositiveLeaning(row);
@@ -1136,7 +1570,8 @@
         level: "yellow",
         title: t("verdictCard.yellow.title"),
         steps,
-        note: allFalsePositiveLeaning ? t("verdictCard.yellow.fpNote") : ""
+        note: rows.some(isReadmeInstruction) ? t("verdictCard.yellow.readmeNote")
+          : allFalsePositiveLeaning ? t("verdictCard.yellow.fpNote") : ""
       };
     }
 
@@ -1181,9 +1616,10 @@
     }
 
     function getResultGuide(data) {
-      if (!data.matchCount) {
-        return t("guide.noFindings");
-      }
+      if (!data.matchCount) { return ux("limited"); }
+      const rows = data.results || [];
+      if (rows.length > 0 && rows.every(isReadmeInstruction)) { return t("guide.readmeOnly"); }
+      const readmeInstructionNote = rows.some(isReadmeInstruction) ? t("guide.readmeInstruction") : "";
       const summary = data.summary || {};
       const signalSummary = data.signalSummary || {};
       const hasEditorExtensionHits = (data.results || []).some((row) => row.pathContext === "editor-extension");
@@ -1214,15 +1650,15 @@
         ? t("guide.signalSummary", { critical: signalSummary.critical || 0, high: signalSummary.high || 0 })
         : "";
       if ((summary.critical || 0) > 0) {
-        return t("guide.critical") + contextNote + allowlistNote + scannerInternalNote + agentInstructionNote + nestedWorkflowNote + signalSummaryNote;
+        return t("guide.critical") + contextNote + allowlistNote + scannerInternalNote + agentInstructionNote + nestedWorkflowNote + readmeInstructionNote + signalSummaryNote;
       }
       if ((summary.high || 0) > 0) {
-        return t("guide.high") + contextNote + allowlistNote + scannerInternalNote + agentInstructionNote + nestedWorkflowNote + signalSummaryNote;
+        return t("guide.high") + contextNote + allowlistNote + scannerInternalNote + agentInstructionNote + nestedWorkflowNote + readmeInstructionNote + signalSummaryNote;
       }
       if ((summary.medium || 0) > 0) {
-        return t("guide.medium") + contextNote + allowlistNote + scannerInternalNote + agentInstructionNote + nestedWorkflowNote + signalSummaryNote;
+        return t("guide.medium") + contextNote + allowlistNote + scannerInternalNote + agentInstructionNote + nestedWorkflowNote + readmeInstructionNote + signalSummaryNote;
       }
-      return t("guide.low") + contextNote + allowlistNote + scannerInternalNote + agentInstructionNote + nestedWorkflowNote + signalSummaryNote;
+      return t("guide.low") + contextNote + allowlistNote + scannerInternalNote + agentInstructionNote + nestedWorkflowNote + readmeInstructionNote + signalSummaryNote;
     }
 
     function normalizePastedPath(value) {
@@ -1239,6 +1675,10 @@
 
     function friendlyErrorMessage(message) {
       const text = message || "";
+      if (text === "rules_missing" || text === "rules_invalid") return ux("rulesError");
+      if (text === "reparse_root") return ux("reparseError");
+      if (["zip_invalid","zip_format","zip_encrypted","zip_link","zip_path","zip_limit"].includes(text)) return t(text);
+      if (text === "Root path does not exist or is not a folder.") return t("rootPath.missing");
       if (/Too many candidate files/i.test(text)) {
         return t("friendly.tooManyCandidates");
       }
@@ -1278,6 +1718,7 @@
     }
 
     function showProgress(event) {
+      lastProgressEvent = event;
       $("progressWrap").style.display = "block";
       const phaseText = event.phase === "enumerate" ? t("progress.enumerate")
         : event.phase === "scan" ? t("progress.scan")
@@ -1296,7 +1737,7 @@
         scannedFiles: event.scannedFiles || 0,
         matchCount: event.matchCount || 0
       });
-      $("progressDetail").textContent = event.currentPath ? `${counts} / ${event.currentPath}` : counts;
+      $("progressDetail").textContent = event.phase === "error" ? ux("interrupted") : event.currentPath ? `${counts} / ${event.currentPath}` : counts;
     }
 
     function metric(label, value, level = "") {

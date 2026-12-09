@@ -1,6 +1,8 @@
 @echo off
 setlocal
-title Invisible Payload Scanner v0.5.0 - Evidence-First Supply Chain Scan
+title Invisible Payload Scanner v0.6.0
 cd /d "%~dp0"
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Start-InvisiblePayloadScanner.ps1"
-pause
+set "scannerExitCode=%errorlevel%"
+if not "%scannerExitCode%"=="0" pause
+exit /b %scannerExitCode%
